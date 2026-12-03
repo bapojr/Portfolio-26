@@ -5,3 +5,4 @@
 - The foundation covers the canvas, cursor-responsive rulers, frame metadata, and board and contact navigation. Keep the central canvas open until the user approves further sections. Keep selection ranges, cursor state, and destinations independently configurable. Destinations live in `assets/site-config.js`.
 - GitHub Pages serves the root of `main` at `https://bapojr.github.io/Portfolio-26/`. Keep the site buildless, use repository-relative URLs, and keep private reference files, recordings, and other private materials out of Git.
 - Check 1440, 1920, 1024, and 390px widths. Check cursor alignment and range independence, dropdown keyboard behavior, and serving under `/Portfolio-26/`.
+- After every successfully completed and tested implementation, automatically commit the changes and push them to the configured GitHub remote unless the user explicitly instructs otherwise. Report any authentication or deployment blocker.
