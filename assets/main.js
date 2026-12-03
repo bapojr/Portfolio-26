@@ -17,10 +17,8 @@ createNavigation(workspace.querySelector('[data-navigation]'), navigation);
 function updateLayout() {
   canvas.updateMetadata();
   rulers.refresh();
-  rulers.setSelectionBounds(canvas.getFrameBounds());
 }
 
 const layout = new ResizeObserver(updateLayout);
 layout.observe(canvas.element);
-layout.observe(canvas.frame);
 window.addEventListener('resize', canvas.updateMetadata);
