@@ -1,0 +1,156 @@
+:root {
+  color-scheme: light;
+  --font-sans: Geist, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --canvas-color: #ecece8;
+  --canvas-edge: #e6e6e1;
+  --canvas-light: rgb(255 255 255 / 35%);
+  --dot-color: rgb(38 38 33 / 15%);
+  --dot-spacing: 24px;
+  --dot-size: 0.9px;
+  --ink: #161616;
+  --muted: #595956;
+  --surface: #fff;
+  --border: #dededb;
+  --accent: #4b3bff;
+  --selection: rgb(75 59 255 / 15%);
+  --ruler-size: 20px;
+  --ruler-surface: #f3f3ef;
+  --ruler-border: #d8d8d2;
+  --ruler-tick: #a8a8a2;
+  --ruler-label: #6c6c67;
+  --canvas-origin-x: clamp(49px, 9.8vw, 145px);
+  --canvas-origin-y: 26px;
+  --control-inset: 18px;
+  --control-height: 48px;
+  --control-radius: 17px;
+  --control-shadow: 0 2px 4px rgb(24 24 20 / 6%), 0 5px 15px rgb(24 24 20 / 5%);
+  --frame-label-gap: 14px;
+  --frame-label-top: calc(var(--control-inset) + var(--control-height) + var(--frame-label-gap));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--canvas-color);
+  font-family: var(--font-sans);
+}
+
+.workspace {
+  position: relative;
+  display: grid;
+  grid-template: var(--ruler-size) minmax(0, 1fr) / var(--ruler-size) minmax(0, 1fr);
+  min-block-size: 260px;
+  block-size: 100vh;
+  block-size: 100dvh;
+  isolation: isolate;
+}
+
+.canvas {
+  position: relative;
+  grid-area: 2 / 2;
+  background-color: var(--canvas-color);
+  background-image:
+    radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px)),
+    radial-gradient(ellipse 60% 44% at 50% 25%, var(--canvas-light), transparent 100%),
+    radial-gradient(ellipse 76% 68% at 50% 33%, var(--canvas-color), var(--canvas-edge));
+  background-size: var(--dot-spacing) var(--dot-spacing), 100% 100%, 100% 100%;
+  background-position: calc(var(--dot-spacing) / 2) calc(var(--dot-spacing) / 2), center, center;
+}
+
+.canvas-origin {
+  position: absolute;
+  inset: var(--canvas-origin-y) auto auto var(--canvas-origin-x);
+  pointer-events: none;
+}
+
+.canvas-frame {
+  position: absolute;
+  inset: max(15%, calc(var(--frame-label-top) + 22px)) 22% auto 22%;
+  block-size: 24%;
+}
+
+.frame-label {
+  position: absolute;
+  inset: var(--frame-label-top) 12px auto calc(var(--canvas-origin-x) + 42px);
+  margin: 0;
+  color: var(--muted);
+  font: 500 11px/1.4 var(--font-mono);
+}
+
+.frame-label__mark { color: var(--accent); }
+.frame-label__dimensions { color: var(--ruler-label); }
+
+.ruler, .ruler-corner {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--ruler-surface);
+  pointer-events: none;
+  user-select: none;
+}
+
+.ruler--horizontal {
+  grid-area: 1 / 2;
+  border-block-end: 1px solid var(--ruler-border);
+}
+
+.ruler--vertical {
+  grid-area: 2 / 1;
+  border-inline-end: 1px solid var(--ruler-border);
+}
+
+.ruler-corner {
+  grid-area: 1 / 1;
+  border: solid var(--ruler-border);
+  border-width: 0 1px 1px 0;
+}
+
+.ruler__scale, .ruler__range, .ruler__pointer {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+.ruler__scale { display: block; }
+.ruler__range { background: var(--selection); }
+.ruler__pointer { background: var(--accent); }
+.ruler--horizontal :is(.ruler__range, .ruler__pointer) { block-size: 100%; }
+.ruler--vertical :is(.ruler__range, .ruler__pointer) { inline-size: 100%; }
+.ruler--horizontal .ruler__pointer { inline-size: 1px; }
+.ruler--vertical .ruler__pointer { block-size: 1px; }
+
+.ruler__ticks {
+  fill: none;
+  stroke: var(--ruler-tick);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.ruler__labels {
+  fill: var(--ruler-label);
+  font: 400 8px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --ruler-size: 16px;
+    --dot-spacing: 22px;
+    --control-inset: 10px;
+    --control-height: 44px;
+    --control-radius: 14px;
+    --frame-label-gap: 12px;
+    --frame-label-top: calc(var(--control-inset) + var(--control-height) + var(--frame-label-gap));
+  }
+
+  .frame-label { inset-inline-start: var(--control-inset); }
+}
+
+@media (max-width: 375px) {
+  :root {
+    --frame-label-top: calc(2 * var(--control-inset) + 2 * var(--control-height) + var(--frame-label-gap));
+  }
+}

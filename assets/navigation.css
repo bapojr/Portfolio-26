@@ -1,0 +1,171 @@
+.floating-navigation {
+  position: absolute;
+  z-index: 2;
+  inset: calc(var(--ruler-size) + var(--control-inset)) var(--control-inset) auto
+    calc(var(--ruler-size) + var(--control-inset));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.nav-group {
+  position: relative;
+  flex: none;
+  pointer-events: auto;
+}
+
+.nav-bar, .dropdown, .resume-status {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--control-shadow);
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-height);
+  padding-inline: 12px;
+  border-radius: var(--control-radius);
+  white-space: nowrap;
+}
+
+.nav-group--contact .nav-bar { gap: 7px; padding-inline: 10px; }
+
+.nav-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 34px;
+  padding: 0 5px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font: 600 12px/1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-action--board { gap: 8px; }
+.nav-action--unavailable { color: var(--muted); cursor: default; }
+
+.nav-action:hover, .nav-action[aria-expanded='true'],
+.dropdown__item:hover, .dropdown__item:focus-visible {
+  background: var(--ruler-surface);
+}
+
+:is(.nav-action, .dropdown__item):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.icon { flex: none; inline-size: 16px; block-size: 16px; }
+.icon--chevron { inline-size: 12px; block-size: 12px; }
+.icon--document { inline-size: 14px; block-size: 14px; }
+
+.page-count {
+  margin-inline: 7px 4px;
+  padding-inline-start: 11px;
+  border-inline-start: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  color: var(--surface);
+  background: var(--accent);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.resume { position: relative; }
+
+.resume-status {
+  visibility: hidden;
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 12px) 50% auto auto;
+  transform: translateX(50%);
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.resume:hover .resume-status, .resume:focus-within .resume-status { visibility: visible; }
+
+.dropdown {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 6px) auto auto 0;
+  inline-size: max-content;
+  min-inline-size: max(100%, 185px);
+  padding: 5px;
+  border-radius: 12px;
+}
+
+.nav-group--contact .dropdown { inset-inline: auto 0; }
+
+.dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 34px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1.2 var(--font-sans);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dropdown__item[aria-disabled='true'] { cursor: default; }
+
+.dropdown__status {
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .nav-bar, .nav-group--contact .nav-bar { padding-inline: 6px; }
+  .nav-action { gap: 4px; padding-inline: 4px; font-size: 12px; }
+  .nav-group--contact .nav-bar { gap: 3px; }
+  .page-count { margin-inline: 4px 2px; padding-inline-start: 6px; font-size: 10px; }
+  .avatar { inline-size: 22px; block-size: 22px; font-size: 11px; }
+}
+
+@media (max-width: 430px) {
+  .page-count {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+@media (max-width: 375px) {
+  .floating-navigation { flex-direction: column; gap: var(--control-inset); }
+  .nav-group--contact { align-self: flex-end; }
+  .nav-group:has(.dropdown:not([hidden])) { z-index: 1; }
+}

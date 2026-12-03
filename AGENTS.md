@@ -1,0 +1,7 @@
+# Portfolio-26
+
+- Build a living design workspace for Sushrut’s product design portfolio. Keep the tone professional, curious, and focused on problem solving. Keep the workspace independent of employers, industries, and individual projects.
+- Use the supplied Tanvi Gera reference for the warm dotted canvas, rulers, and frame metadata. Use the supplied Sierra Hopkins reference for the two independent floating navigation groups and their dropdowns. Implement the UI with original code and use the reference files only for comparison.
+- The foundation covers the canvas, cursor-responsive rulers, frame metadata, and board and contact navigation. Keep the central canvas open until the user approves further sections. Keep selection ranges, cursor state, and destinations independently configurable. Destinations live in `assets/site-config.js`.
+- GitHub Pages serves the root of `main` at `https://bapojr.github.io/Portfolio-26/`. Keep the site buildless, use repository-relative URLs, and keep private reference files, recordings, and other private materials out of Git.
+- Check 1440, 1920, 1024, and 390px widths. Check cursor alignment and range independence, dropdown keyboard behavior, and serving under `/Portfolio-26/`.
