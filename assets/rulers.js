@@ -144,7 +144,11 @@ export function createRulers(canvas, origin, horizontal, vertical) {
   canvas.addEventListener('pointerleave', clearPointer);
   canvas.addEventListener('pointercancel', clearPointer);
   window.addEventListener('blur', clearPointer);
-  window.addEventListener('scroll', () => {
+  window.addEventListener('scroll', (event) => {
+    if (event.target === canvas) {
+      refresh();
+      return;
+    }
     rect = canvas.getBoundingClientRect();
     realignPointer();
   }, { capture: true, passive: true });

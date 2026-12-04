@@ -52,6 +52,7 @@ body {
 .canvas {
   position: relative;
   grid-area: 2 / 2;
+  overflow: auto;
   background-color: var(--canvas-color);
   background-image:
     radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px)),
@@ -59,7 +60,10 @@ body {
     radial-gradient(ellipse 76% 68% at 50% 33%, var(--canvas-color), var(--canvas-edge));
   background-size: var(--dot-spacing) var(--dot-spacing), 100% 100%, 100% 100%;
   background-position: calc(var(--dot-spacing) / 2) calc(var(--dot-spacing) / 2), center, center;
+  background-attachment: local;
 }
+
+.canvas-surface { position: relative; min-block-size: 100%; }
 
 .canvas-origin {
   position: absolute;
@@ -75,6 +79,7 @@ body {
 
 .frame-label {
   position: absolute;
+  z-index: 1;
   inset: var(--frame-label-top) 12px auto calc(var(--canvas-origin-x) + 42px);
   margin: 0;
   color: var(--muted);

@@ -2,6 +2,7 @@ import { createCanvas } from './canvas.js';
 import { createNavigation } from './navigation.js';
 import { createRulers } from './rulers.js';
 import { navigation } from './site-config.js';
+import { createToolbar } from './toolbar.js';
 
 const workspace = document.querySelector('.workspace');
 const canvas = createCanvas(workspace);
@@ -13,6 +14,7 @@ const rulers = createRulers(
 );
 
 createNavigation(workspace.querySelector('[data-navigation]'), navigation);
+createToolbar(workspace.querySelector('[data-toolbar]'), canvas.element);
 
 function updateLayout() {
   canvas.updateMetadata();
