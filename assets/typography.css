@@ -1,0 +1,35 @@
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/manrope.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --font-brand: Manrope, system-ui, sans-serif;
+  --font-sans: var(--font-brand);
+
+  --type-size-home-hero: 135px;
+  --type-size-case-hero: clamp(2.5rem, 5vw, 4.5rem);
+  --type-size-page-title: clamp(2rem, 4vw, 3.5rem);
+  --type-size-impact: clamp(2.25rem, 4vw, 4rem);
+  --type-size-section: clamp(1.75rem, 3vw, 2.5rem);
+  --type-size-project: clamp(1.375rem, 2.5vw, 2rem);
+  --type-size-subheading: clamp(1.125rem, 1.8vw, 1.5rem);
+  --type-size-hero-intro: clamp(1.125rem, 3.3vw, 1.625rem);
+  --type-size-case-body: clamp(1.0625rem, 1.5vw, 1.125rem);
+  --type-size-control: clamp(.875rem, 1.25vw, 1rem);
+  --type-size-caption: clamp(.75rem, 1vw, .875rem);
+
+  --type-weight-regular: 400;
+  --type-weight-medium: 500;
+  --type-weight-semibold: 600;
+  --type-weight-bold: 700;
+  --type-leading-title: 1.2;
+  --type-leading-intro: 1.5;
+  --type-leading-reading: 1.65;
+  --type-tracking-home-hero: -.03em;
+  --type-tracking-hero-intro: -.01em;
+  --type-reading-width: 70ch;
+}

@@ -1,0 +1,97 @@
+.canvas-layer {
+  position: relative;
+}
+
+.canvas[data-canvas-tool="select"] .canvas-layer {
+  cursor: default;
+  user-select: none;
+}
+
+/* Keep the handles' small overhang within the layer's pointer hit area. */
+.canvas[data-canvas-tool="select"] .canvas-layer::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.canvas-layer__overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid transparent;
+  pointer-events: none;
+}
+
+.canvas-layer:is([data-selected], [data-hovered]) > .canvas-layer__overlay,
+.canvas[data-canvas-tool="select"] .canvas-layer:has(> .canvas-layer__control:focus-visible) > .canvas-layer__overlay {
+  border-color: var(--accent);
+}
+
+.canvas-layer__handle {
+  position: absolute;
+  inset: var(--handle-y) auto auto var(--handle-x);
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  transform: translate(-50%, -50%);
+}
+
+.canvas-layer__dimensions {
+  position: absolute;
+  inset: calc(100% + 6px) auto auto 50%;
+  transform: translateX(-50%);
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--surface);
+  font: 500 11px/1.15 var(--font-mono);
+  white-space: nowrap;
+}
+
+.canvas-layer:not([data-selected]) :is(.canvas-layer__handle, .canvas-layer__dimensions) {
+  visibility: hidden;
+}
+
+.canvas-layer__label {
+  position: absolute;
+  z-index: 1;
+  inset: auto auto calc(100% + 5px) 0;
+  margin: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.canvas[data-canvas-tool="select"] .canvas-layer__label {
+  pointer-events: auto;
+}
+
+.canvas[data-canvas-tool="select"] .canvas-layer__label::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  block-size: 5px;
+}
+
+.canvas-layer__layer-name {
+  color: var(--accent);
+  font: 500 11px/1.2 var(--font-mono);
+  visibility: hidden;
+}
+
+.canvas-layer:is([data-selected], [data-hovered]) > .canvas-layer__layer-name,
+.canvas[data-canvas-tool="select"] .canvas-layer:has(> .canvas-layer__control:focus-visible) > .canvas-layer__layer-name {
+  visibility: visible;
+}
+
+.canvas-layer__control {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+  overflow: hidden;
+}

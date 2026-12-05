@@ -55,7 +55,7 @@ function createPalette(id, kind, label, options, renderChoice, choose) {
   return tray;
 }
 
-export function createToolbar(container, canvas) {
+export function createToolbar(container, canvas, onToolChange) {
   const surface = canvas.querySelector('.canvas-surface');
   const marks = createVisitorMarks(surface);
   let tool = 'select';
@@ -129,6 +129,7 @@ export function createToolbar(container, canvas) {
         palettes[id].inert = !open;
       }
     }
+    onToolChange?.(tool);
   }
 
   function isCanvasPoint(x, y) {

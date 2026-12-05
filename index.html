@@ -7,9 +7,13 @@
     <meta name="theme-color" content="#ECECE8">
     <title>Sushrut Baporikar · Portfolio</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="./fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="./assets/workspace.css">
+    <link rel="stylesheet" href="./assets/typography.css">
     <link rel="stylesheet" href="./assets/navigation.css">
     <link rel="stylesheet" href="./assets/toolbar.css">
+    <link rel="stylesheet" href="./assets/canvas-selection.css">
+    <link rel="stylesheet" href="./assets/hero.css">
     <script type="module" src="./assets/main.js"></script>
   </head>
   <body>
@@ -21,6 +25,15 @@
         <div class="canvas-surface">
           <div class="canvas-origin" aria-hidden="true"></div>
           <section class="canvas-frame" aria-labelledby="frame-label"></section>
+          <section class="hero" aria-labelledby="hero-title">
+            <div id="hero-name" class="hero__name canvas-layer" data-canvas-layer="hero-name" data-layer-label="Hero Name">
+              <h1 id="hero-title">Sushrut Baporikar<span class="hero__baseline" aria-hidden="true"></span></h1>
+              <p class="canvas-layer__label hero__designation">Product Designer</p>
+            </div>
+            <div id="hero-introduction" class="hero__introduction canvas-layer" data-canvas-layer="introduction" data-layer-label="Introduction">
+              <p>I enjoy solving complex problems, exploring new possibilities, and designing and building thoughtful digital products that make people's lives easier.</p>
+            </div>
+          </section>
           <p class="frame-label" id="frame-label">
             <span class="frame-label__mark" aria-hidden="true">#</span>
             <span>Home · <span data-frame-device>Desktop</span></span>

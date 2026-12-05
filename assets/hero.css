@@ -1,0 +1,59 @@
+.canvas-surface {
+  min-block-size: max(100%, var(--hero-scroll-extent, 0px));
+}
+
+.hero {
+  position: absolute;
+  inset-block-start: var(--hero-top, max(132px, calc(36% - 89px)));
+  inset-inline: clamp(10px, calc(5vw - 8px), 84px);
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+}
+
+.hero__name {
+  inline-size: max-content;
+  padding: 8px;
+}
+
+.hero__name h1 {
+  margin: 0;
+  color: #121212;
+  font-weight: var(--type-weight-bold);
+  font-size: var(--hero-name-size, min(var(--type-size-home-hero), 9.6vw));
+  letter-spacing: var(--type-tracking-home-hero);
+  line-height: var(--type-leading-title);
+  font-synthesis: none;
+  white-space: nowrap;
+  transform: translateY(var(--hero-ink-offset, 0px));
+}
+
+.hero__baseline {
+  display: inline-block;
+  inline-size: 0;
+  block-size: 0;
+}
+
+.hero__designation {
+  color: var(--surface);
+  background: var(--accent);
+  border-radius: 4px;
+  padding: 5px 8px;
+  font: 600 12px/1.2 var(--font-mono);
+}
+
+.hero__introduction {
+  inline-size: min(920px, 100%);
+  padding: 8px 10px;
+}
+
+.hero__introduction p {
+  margin: 0;
+  color: #292929;
+  font-size: var(--type-size-hero-intro);
+  font-weight: var(--type-weight-medium);
+  letter-spacing: var(--type-tracking-hero-intro);
+  line-height: var(--type-leading-intro);
+  text-align: center;
+  text-wrap: balance;
+}

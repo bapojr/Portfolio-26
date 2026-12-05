@@ -3,6 +3,8 @@ import { createNavigation } from './navigation.js';
 import { createRulers } from './rulers.js';
 import { navigation } from './site-config.js';
 import { createToolbar } from './toolbar.js';
+import { createCanvasSelection } from './canvas-selection.js';
+import { createHero } from './hero.js';
 
 const workspace = document.querySelector('.workspace');
 const canvas = createCanvas(workspace);
@@ -14,11 +16,15 @@ const rulers = createRulers(
 );
 
 createNavigation(workspace.querySelector('[data-navigation]'), navigation);
-createToolbar(workspace.querySelector('[data-toolbar]'), canvas.element);
+const selection = createCanvasSelection(canvas, rulers, 'hero-name');
+const hero = createHero(canvas.element, selection.refresh);
+createToolbar(workspace.querySelector('[data-toolbar]'), canvas.element, selection.setTool);
 
 function updateLayout() {
   canvas.updateMetadata();
+  hero.layout();
   rulers.refresh();
+  selection.refresh();
 }
 
 const layout = new ResizeObserver(updateLayout);
