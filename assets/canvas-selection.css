@@ -3,7 +3,7 @@
 }
 
 .canvas[data-canvas-tool="select"] .canvas-layer {
-  cursor: default;
+  cursor: inherit;
   user-select: none;
 }
 
@@ -11,13 +11,14 @@
 .canvas[data-canvas-tool="select"] .canvas-layer::before {
   content: '';
   position: absolute;
-  inset: -4px;
+  inset: calc(var(--frame-top, 0px) - 4px) calc(var(--frame-right, 0px) - 4px)
+    calc(var(--frame-bottom, 0px) - 4px) calc(var(--frame-left, 0px) - 4px);
 }
 
 .canvas-layer__overlay {
   position: absolute;
   z-index: 1;
-  inset: 0;
+  inset: var(--frame-top, 0px) var(--frame-right, 0px) var(--frame-bottom, 0px) var(--frame-left, 0px);
   border: 1px solid transparent;
   pointer-events: none;
 }
@@ -56,7 +57,7 @@
 .canvas-layer__label {
   position: absolute;
   z-index: 1;
-  inset: auto auto calc(100% + 5px) 0;
+  inset: auto auto calc(100% - var(--frame-top, 0px) + 5px) var(--frame-left, 0px);
   margin: 0;
   white-space: nowrap;
   pointer-events: none;
@@ -94,4 +95,11 @@
   clip-path: inset(50%);
   pointer-events: none;
   overflow: hidden;
+}
+
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .canvas[data-canvas-tool="select"] {
+    cursor: url("./canvas-cursor.svg") 2 2, default;
+  }
 }

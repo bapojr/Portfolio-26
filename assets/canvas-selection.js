@@ -4,19 +4,19 @@ const handlePositions = [
 ];
 
 function decorateLayer(element) {
-  const layerName = element.dataset.layerLabel;
+  const { canvasLayer: id, layerLabel: label, layerType: type, layerParent: parent } = element.dataset;
   if (!element.querySelector('.canvas-layer__label')) {
-    const label = document.createElement('span');
-    label.className = 'canvas-layer__label canvas-layer__layer-name';
-    label.textContent = layerName;
-    label.setAttribute('aria-hidden', 'true');
-    element.append(label);
+    const labelElement = document.createElement('span');
+    labelElement.className = 'canvas-layer__label canvas-layer__layer-name';
+    labelElement.textContent = label;
+    labelElement.setAttribute('aria-hidden', 'true');
+    element.append(labelElement);
   }
 
   const control = document.createElement('button');
   control.type = 'button';
   control.className = 'canvas-layer__control';
-  control.setAttribute('aria-label', `Select ${layerName}`);
+  control.setAttribute('aria-label', `Select ${label}`);
 
   const overlay = document.createElement('div');
   overlay.className = 'canvas-layer__overlay';
@@ -33,16 +33,20 @@ function decorateLayer(element) {
   dimensions.className = 'canvas-layer__dimensions';
   overlay.append(dimensions);
   element.append(control, overlay);
-  return { element, control, dimensions };
+  return { id, label, type, parent, element, text: element.querySelector('[data-layer-text]'), control, dimensions, overlay };
 }
 
 export function createCanvasSelection(canvas, rulers, initialId) {
   const surface = canvas.element.querySelector('.canvas-surface');
   const layers = new Map([...surface.querySelectorAll(layerSelector)]
     .map(element => [element.dataset.canvasLayer, decorateLayer(element)]));
+  const listeners = new Set();
   let tool = 'select';
   let selectedId = layers.has(initialId) ? initialId : null;
   let hoveredId = null;
+  let hoverSource = null;
+  let selectionSource = selectedId ? 'authored' : null;
+  let selectionRevision = 0;
   let selectedBounds = null;
   let hoveredBounds = null;
 
@@ -50,7 +54,7 @@ export function createCanvasSelection(canvas, rulers, initialId) {
     const layer = layers.get(id);
     if (!layer?.element.isConnected || !layer.element.getClientRects().length) return null;
     const origin = canvas.origin.getBoundingClientRect();
-    const { x, y, width, height } = layer.element.getBoundingClientRect();
+    const { x, y, width, height } = layer.overlay.getBoundingClientRect();
     return { x: x - origin.x, y: y - origin.y, width, height };
   }
 
@@ -68,12 +72,21 @@ export function createCanvasSelection(canvas, rulers, initialId) {
         ? `${Math.round(selectedBounds.width)} × ${Math.round(selectedBounds.height)}` : '';
     }
     rulers.setSelectionBounds(selectedBounds);
+    const state = {
+      tool,
+      selectionSource,
+      selectionRevision,
+      selected: selectedBounds ? { ...layers.get(selectedId), bounds: selectedBounds } : null,
+      hovered: hoveredBounds ? { ...layers.get(hoveredId), bounds: hoveredBounds } : null,
+    };
+    for (const listener of listeners) listener(state);
   }
 
   function setTool(nextTool) {
     if (tool === nextTool) return;
     tool = nextTool;
     hoveredId = null;
+    hoverSource = null;
     refresh();
   }
 
@@ -83,32 +96,48 @@ export function createCanvasSelection(canvas, rulers, initialId) {
     return layers.get(id)?.element === element && element ? id : null;
   }
 
-  function updateHover(event, target) {
-    if (tool !== 'select' || event.pointerType === 'touch') return;
-    const nextId = layerAt(target);
-    if (nextId === hoveredId) return;
-    hoveredId = nextId;
+  function hover(id, source) {
+    if (tool !== 'select' || (!id && hoverSource !== source)) return;
+    if (id === hoveredId && source === hoverSource) return;
+    hoveredId = layers.has(id) ? id : null;
+    hoverSource = hoveredId ? source : null;
     refresh();
   }
 
-  surface.addEventListener('pointerover', event => updateHover(event, event.target));
-  surface.addEventListener('pointerout', event => updateHover(event, event.relatedTarget));
+  function select(id, source) {
+    if (tool !== 'select') return;
+    selectedId = layers.has(id) ? id : null;
+    selectionSource = selectedId ? source : null;
+    selectionRevision++;
+    refresh();
+  }
+
+  function updateCanvasHover(event, target) {
+    if (event.pointerType !== 'touch') hover(layerAt(target), 'canvas');
+  }
+
+  surface.addEventListener('pointerover', event => updateCanvasHover(event, event.target));
+  surface.addEventListener('pointerout', event => updateCanvasHover(event, event.relatedTarget));
   surface.addEventListener('click', event => {
     if (tool !== 'select') return;
     const control = event.target.closest('a, button, input, select, textarea, [data-canvas-control]');
     if (control && !control.matches('.canvas-layer__control')) return;
-    selectedId = layerAt(event.target);
-    refresh();
+    select(layerAt(event.target), 'canvas');
   });
 
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented || tool !== 'select' || !selectedId) return;
-    selectedId = null;
-    refresh();
+    select(null);
   });
 
   const observer = new ResizeObserver(refresh);
-  for (const layer of layers.values()) observer.observe(layer.element, { box: 'border-box' });
+  for (const layer of layers.values()) observer.observe(layer.overlay, { box: 'border-box' });
   refresh();
-  return { refresh, setTool };
+  function subscribe(listener) {
+    listeners.add(listener);
+    refresh();
+    return () => listeners.delete(listener);
+  }
+
+  return { refresh, setTool, select, hover, layers: [...layers.values()], subscribe };
 }

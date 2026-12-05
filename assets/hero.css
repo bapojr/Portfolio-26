@@ -8,7 +8,7 @@
   inset-inline: clamp(10px, calc(5vw - 8px), 84px);
   display: grid;
   justify-items: center;
-  gap: 28px;
+  gap: max(0px, var(--hero-gap, 28px));
 }
 
 .hero__name {

@@ -5,6 +5,7 @@ import { navigation } from './site-config.js';
 import { createToolbar } from './toolbar.js';
 import { createCanvasSelection } from './canvas-selection.js';
 import { createHero } from './hero.js';
+import { createWorkspacePanels } from './workspace-panels.js';
 
 const workspace = document.querySelector('.workspace');
 const canvas = createCanvas(workspace);
@@ -15,10 +16,11 @@ const rulers = createRulers(
   workspace.querySelector('[data-ruler="y"]'),
 );
 
-createNavigation(workspace.querySelector('[data-navigation]'), navigation);
+const board = createNavigation(workspace.querySelector('[data-navigation]'), navigation);
 const selection = createCanvasSelection(canvas, rulers, 'hero-name');
 const hero = createHero(canvas.element, selection.refresh);
 createToolbar(workspace.querySelector('[data-toolbar]'), canvas.element, selection.setTool);
+createWorkspacePanels(workspace, canvas, navigation, board, selection);
 
 function updateLayout() {
   canvas.updateMetadata();

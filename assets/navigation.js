@@ -1,5 +1,7 @@
+import { isCurrentPage } from './site-config.js';
+
 const iconPaths = {
-  menu: '<path d="M3 5h14M3 10h14M3 15h9"/>',
+  panel: '<rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M8 4v12m2.5-8 2 2-2 2"/>',
   chevron: '<path d="m5 8 5 5 5-5"/>',
   document: '<path d="M5 2.5h6l4 4v11H5z"/><path d="M11 2.5v4h4M7.5 10h5m-5 3h5"/>',
   email: '<rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="m3 6 7 5 7-5"/>',
@@ -40,7 +42,10 @@ function createMenu(group, trigger, id, entries, unavailableText) {
     const item = href ? element('a', 'dropdown__item') : button('dropdown__item');
     item.tabIndex = -1;
     item.setAttribute('role', 'menuitem');
-    if (href) item.href = href;
+    if (href) {
+      item.href = href;
+      if (id === 'board-trigger' && isCurrentPage(href)) item.setAttribute('aria-current', 'page');
+    }
     else item.setAttribute('aria-disabled', 'true');
     if (iconName) item.append(icon(iconName));
     item.append(element('span', 'dropdown__label', label));
@@ -112,19 +117,30 @@ function createMenu(group, trigger, id, entries, unavailableText) {
   });
 
   group.append(menu);
+  return close;
 }
 
 function createBoardNavigation(title, pages) {
   const group = element('nav', 'nav-group nav-group--board');
   group.setAttribute('aria-label', 'Board');
   const trigger = button('nav-action nav-action--board');
-  trigger.append(icon('menu'), element('span', 'board-title', title), icon('chevron'));
+  trigger.append(element('span', 'board-title', title), icon('chevron'));
+  const sideToggle = button('nav-action nav-action--sidebar');
+  sideToggle.setAttribute('aria-label', 'Open workspace sidebar');
+  sideToggle.setAttribute('aria-controls', 'workspace-sidebar');
+  sideToggle.setAttribute('aria-expanded', 'false');
+  sideToggle.append(icon('panel'));
   const count = element('span', 'page-count', `${pages.length} ${pages.length === 1 ? 'page' : 'pages'}`);
   const bar = element('div', 'nav-bar');
-  bar.append(trigger, count);
+  bar.append(sideToggle, trigger, count);
   group.append(bar);
-  createMenu(group, trigger, 'board-trigger', pages, 'Coming soon');
-  return group;
+  const closeMenu = createMenu(group, trigger, 'board-trigger', pages, 'Coming soon');
+  function setSidebarOpen(open) {
+    if (open) closeMenu();
+    bar.hidden = open;
+    sideToggle.setAttribute('aria-expanded', open);
+  }
+  return { group, sideToggle, setSidebarOpen };
 }
 
 function createResume({ label, icon: iconName, href }) {
@@ -158,5 +174,7 @@ function createContactNavigation(initial, resume, contact) {
 }
 
 export function createNavigation(container, { title, initial, pages, resume, contact }) {
-  container.append(createBoardNavigation(title, pages), createContactNavigation(initial, resume, contact));
+  const board = createBoardNavigation(title, pages);
+  container.append(board.group, createContactNavigation(initial, resume, contact));
+  return board;
 }
