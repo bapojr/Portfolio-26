@@ -18,12 +18,12 @@ const colors = [
   ['Violet', '#8A39FA'],
 ];
 const stamps = [
+  ['Mouse Cursor', 'pointer'],
   ['Sparkles', 'sparkles'],
-  ['Pointer arrow', 'pointer'],
-  ['Selection frame', 'frame'],
-  ['Smiley face', 'smile'],
-  ['Star', 'star'],
-  ['Hand-drawn check mark', 'check'],
+  ['Football', 'football'],
+  ['Shuttlecock', 'shuttlecock'],
+  ['Pizza', 'pizza'],
+  ['Gaming Controller', 'gamepad'],
 ];
 const controlSelector = 'a, button, input, select, textarea, [contenteditable], [data-canvas-control]';
 
