@@ -1,4 +1,4 @@
-import { toolbarIcon } from './toolbar-icons.js';
+import { svgElement, toolbarIcon } from './toolbar-icons.js';
 import { createVisitorMarks } from './visitor-marks.js';
 
 const tools = [
@@ -19,9 +19,9 @@ const colors = [
 ];
 const stamps = [
   ['Mouse Cursor', 'pointer'],
-  ['Sparkles', 'sparkles'],
+  ['Island', 'island'],
   ['Football', 'football'],
-  ['Shuttlecock', 'shuttlecock'],
+  ['Badminton Shuttlecock', 'shuttlecock'],
   ['Pizza', 'pizza'],
   ['Gaming Controller', 'gamepad'],
 ];
@@ -68,7 +68,10 @@ export function createToolbar(container, canvas) {
     value => { color = value; });
   const stampPalette = createPalette('stamp-choices', 'stamps', 'Stamp choices', stamps,
     (button, value) => button.append(toolbarIcon(value)),
-    value => { stamp = value; });
+    value => {
+      stamp = value;
+      updateStampCursor();
+    });
   const palettes = { marker: markerPalette, stamp: stampPalette };
   const bar = document.createElement('div');
   bar.className = 'toolbar-bar';
@@ -106,10 +109,17 @@ export function createToolbar(container, canvas) {
   container.append(bar, markerPalette, stampPalette);
   setTool('select');
 
+  function updateStampCursor() {
+    const image = svgElement('svg', { xmlns: 'http://www.w3.org/2000/svg', width: 36, height: 36 });
+    image.append(toolbarIcon(stamp, { x: 2, y: 2, width: 32, height: 32, stroke: '#161616' }));
+    canvas.style.setProperty('--stamp-cursor', `url("data:image/svg+xml,${encodeURIComponent(image.outerHTML)}") 18 18, crosshair`);
+  }
+
   function setTool(nextTool) {
     endInteraction(true);
     tool = nextTool;
     canvas.dataset.canvasTool = tool;
+    if (tool === 'stamp') updateStampCursor();
     for (const [id, button] of buttons) {
       if (id !== 'clear') button.setAttribute('aria-pressed', id === tool);
       if (palettes[id]) {

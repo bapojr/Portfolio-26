@@ -170,7 +170,8 @@
 @media (any-hover: hover) {
   .canvas[data-canvas-tool='hand'] { cursor: grab; }
   .canvas[data-canvas-tool='hand'][data-grabbing] { cursor: grabbing; }
-  .canvas:is([data-canvas-tool='marker'], [data-canvas-tool='stamp']) { cursor: crosshair; }
+  .canvas[data-canvas-tool='marker'] { cursor: crosshair; }
+  .canvas[data-canvas-tool='stamp'] { cursor: var(--stamp-cursor, crosshair); }
   .canvas[data-canvas-tool='eraser'] {
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='9' fill='white' fill-opacity='.5' stroke='%23161616'/%3E%3C/svg%3E") 12 12, crosshair;
   }
