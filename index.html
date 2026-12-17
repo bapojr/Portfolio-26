@@ -15,35 +15,44 @@
     <link rel="stylesheet" href="./assets/canvas-selection.css">
     <link rel="stylesheet" href="./assets/hero.css">
     <link rel="stylesheet" href="./assets/workspace-panels.css">
+    <link rel="stylesheet" href="./assets/marquee.css">
     <script type="module" src="./assets/main.js"></script>
   </head>
   <body>
-    <main class="workspace" aria-label="Portfolio workspace">
-      <div class="ruler-corner" aria-hidden="true"></div>
-      <div class="ruler ruler--horizontal" data-ruler="x" aria-hidden="true"></div>
-      <div class="ruler ruler--vertical" data-ruler="y" aria-hidden="true"></div>
-      <div class="canvas">
-        <div class="canvas-surface">
-          <div class="canvas-origin" aria-hidden="true"></div>
-          <section class="canvas-frame" aria-labelledby="frame-label"></section>
-          <section class="hero" aria-labelledby="hero-title">
-            <div id="hero-name" class="hero__name canvas-layer" data-canvas-layer="hero-name" data-layer-label="Hero Name" data-layer-type="text" data-layer-parent="home">
-              <h1 id="hero-title" data-layer-text>Sushrut Baporikar<span class="hero__baseline" aria-hidden="true"></span></h1>
-              <p class="canvas-layer__label hero__designation">Product Designer</p>
-            </div>
-            <div id="hero-introduction" class="hero__introduction canvas-layer" data-canvas-layer="introduction" data-layer-label="Introduction" data-layer-type="text" data-layer-parent="home">
-              <p data-layer-text>I enjoy solving complex problems, exploring new possibilities, and designing and building thoughtful digital products that make people's lives easier.</p>
-            </div>
-          </section>
-          <p class="frame-label" id="frame-label">
-            <span class="frame-label__mark" aria-hidden="true">#</span>
-            <span>Home · <span data-frame-device>Desktop</span></span>
-            <span class="frame-label__dimensions" data-frame-size></span>
-          </p>
+    <main>
+      <section class="workspace" aria-label="Portfolio workspace">
+        <div class="ruler-corner" aria-hidden="true"></div>
+        <div class="ruler ruler--horizontal" data-ruler="x" aria-hidden="true"></div>
+        <div class="ruler ruler--vertical" data-ruler="y" aria-hidden="true"></div>
+        <div class="canvas">
+          <div class="canvas-surface">
+            <div class="canvas-origin" aria-hidden="true"></div>
+            <section class="canvas-frame" aria-labelledby="frame-label"></section>
+            <section class="hero" aria-labelledby="hero-title">
+              <div id="hero-name" class="hero__name canvas-layer" data-canvas-layer="hero-name" data-layer-label="Hero Name" data-layer-type="text" data-layer-parent="home">
+                <h1 id="hero-title" data-layer-text>Sushrut Baporikar<span class="hero__baseline" aria-hidden="true"></span></h1>
+                <p class="canvas-layer__label hero__designation">Product Designer</p>
+              </div>
+              <div id="hero-introduction" class="hero__introduction canvas-layer" data-canvas-layer="introduction" data-layer-label="Introduction" data-layer-type="text" data-layer-parent="home">
+                <p data-layer-text>I enjoy solving complex problems, exploring new possibilities, and designing and building thoughtful digital products that make people's lives easier.</p>
+              </div>
+            </section>
+            <p class="frame-label" id="frame-label">
+              <span class="frame-label__mark" aria-hidden="true">#</span>
+              <span>Home · <span data-frame-device>Desktop</span></span>
+              <span class="frame-label__dimensions" data-frame-size></span>
+            </p>
+          </div>
         </div>
-      </div>
-      <div class="floating-navigation" data-navigation></div>
-      <div class="floating-toolbar" data-toolbar></div>
+        <div class="floating-navigation" data-navigation></div>
+        <div class="floating-toolbar" data-toolbar></div>
+      </section>
+      <section class="marquee" aria-labelledby="marquee-title">
+        <header class="marquee__header">
+          <h2 id="marquee-title">What I explore &amp; how I design</h2>
+          <span data-counts></span>
+        </header>
+      </section>
     </main>
   </body>
 </html>

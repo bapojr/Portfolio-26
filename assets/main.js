@@ -1,3 +1,4 @@
+import { createMarquee } from './marquee.js';
 import { createCanvas } from './canvas.js';
 import { createNavigation } from './navigation.js';
 import { createRulers } from './rulers.js';
@@ -32,3 +33,5 @@ function updateLayout() {
 const layout = new ResizeObserver(updateLayout);
 layout.observe(canvas.element);
 window.addEventListener('resize', canvas.updateMetadata);
+
+createMarquee(document.querySelector('.marquee'));

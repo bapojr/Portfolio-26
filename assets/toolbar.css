@@ -3,7 +3,7 @@
   --tool-size: 36px;
   --toolbar-motion: 150ms;
   --tray-gap: 10px;
-  position: fixed;
+  position: absolute;
   z-index: 3;
   inset: auto auto max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px)) 50%;
   transform: translateX(-50%);
@@ -185,4 +185,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .floating-toolbar { --toolbar-motion: 0ms; }
+}
+
+@media (max-width: 340px) {
+  .tool-button:last-child .tool-tooltip { inset-inline-start: 25%; }
 }

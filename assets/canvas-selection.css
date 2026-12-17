@@ -99,7 +99,7 @@
 
 
 @media (any-hover: hover) and (any-pointer: fine) {
-  .canvas[data-canvas-tool="select"] {
+  .canvas[data-canvas-tool="select"], .marquee {
     cursor: url("./canvas-cursor.svg") 2 2, default;
   }
 }
