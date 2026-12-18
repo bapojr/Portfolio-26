@@ -1,0 +1,316 @@
+#selected-work {
+  --gutter: max(5%, (100% - 1340px) / 2);
+  --columns: minmax(0, 32.5fr) minmax(0, 62.5fr);
+  --dots: radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px))
+    center top / var(--dot-spacing) var(--dot-spacing);
+  background: var(--dots), var(--canvas-color);
+  padding-block: clamp(32px, 5vw, 84px) max(10svh, var(--end-space, 0px));
+  isolation: isolate;
+}
+
+.work-bar,
+.work-intro,
+.work-project {
+  margin-inline: var(--gutter);
+}
+
+.work-bar,
+.work-bar nav,
+.work-bar h2,
+.work-bar a,
+.work-tags,
+.work-action {
+  display: flex;
+  align-items: center;
+}
+
+.work-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 16px;
+  padding-block: 14px;
+  background: var(--dots), var(--canvas-color);
+  text-transform: uppercase;
+  color: var(--muted);
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.035em;
+}
+
+.work-bar h2 {
+  margin: 0;
+  font: inherit;
+  gap: 9px;
+  flex: 1;
+}
+.work-bar h2::after {
+  content: '';
+  height: 1px;
+  background: #cacac5;
+  flex: 1;
+  margin-left: 6px;
+}
+.work-bar span,
+.work-figure figcaption span {
+  color: var(--accent);
+}
+.work-bar nav {
+  gap: 4px;
+}
+.work-bar a {
+  justify-content: center;
+  min-height: 26px;
+  padding: 5px 10px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.work-bar a:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.work-bar a[aria-current] {
+  background: var(--ink);
+  color: var(--surface);
+}
+#selected-work :is(a, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.work-intro,
+.work-pin {
+  display: grid;
+  grid-template-columns: var(--columns);
+  column-gap: 5%;
+  align-items: start;
+}
+.work-intro {
+  margin-block: 12px clamp(36px, 3vw, 56px);
+}
+.work-intro h3,
+.work-project h3,
+.work-intro p,
+.work-project p,
+.work-figure {
+  margin: 0;
+}
+.work-intro h3 {
+  font-size: clamp(22px, 1.72vw, 28px);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.work-intro p {
+  font-size: clamp(15px, 1.12vw, 17px);
+  line-height: 1.55;
+  max-width: 800px;
+  color: #444440;
+  text-wrap: pretty;
+}
+
+.work-project {
+  --run: 92svh;
+  scroll-margin-top: var(--anchor, 90px);
+}
+.work-project + .work-project {
+  margin-top: clamp(92px, 21svh, 260px);
+}
+.work-project::after {
+  content: '';
+  display: block;
+  height: var(--run);
+}
+.work-pin {
+  position: sticky;
+  top: var(--pin, 90px);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'copy image' 'action image';
+}
+.work-copy {
+  grid-area: copy;
+}
+.work-category,
+.work-figure figcaption,
+.work-tags {
+  font: 500 12px/1.5 var(--font-mono);
+  color: var(--muted);
+}
+.work-project h3 {
+  margin-block: 16px 24px;
+  font-size: clamp(52px, 5vw, 84px);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.work-description {
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.5;
+  color: #373735;
+  text-wrap: pretty;
+}
+.work-tags {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+  gap: 7px;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--ink);
+}
+.work-tags li {
+  padding: 5px 9px;
+  background: rgb(255 255 255 / 78%);
+  border-radius: 5px;
+  box-shadow: 0 1px 4px rgb(30 30 25 / 6%);
+}
+.work-action {
+  grid-area: action;
+  justify-self: start;
+  margin-top: 30px;
+  min-height: 52px;
+  padding: 14px 24px;
+  gap: 14px;
+  border-radius: 11px;
+  text-decoration: none;
+  font-size: var(--type-size-control);
+  font-weight: var(--type-weight-semibold);
+  color: white;
+  background: var(--ink);
+}
+a.work-action:hover {
+  background: var(--accent);
+}
+.work-action[aria-disabled] {
+  background: #353533;
+  color: #fafaf8;
+}
+.work-figure {
+  grid-area: image;
+  padding-top: clamp(16px, 5svh, 58px);
+}
+.work-figure figcaption {
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.work-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 0;
+  padding: 0;
+  border-radius: clamp(12px, 1vw, 18px);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 6px 16px -8px rgb(27 27 23 / 15%),
+    0 24px 46px -20px rgb(27 27 23 / 22%);
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  #selected-work {
+    cursor:
+      url('../canvas-cursor.svg') 2 2,
+      default;
+  }
+}
+@media (min-width: 1001px) and (max-height: 810px) {
+  #selected-work { padding-block-start: 32px; }
+  .work-figure { padding-top: 28px; }
+}
+@media (max-width: 1000px) {
+  .work-bar {
+    gap: 6px;
+    font-size: 10px;
+  }
+  .work-bar a {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 900px) {
+  .work-pin {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'copy' 'image' 'action';
+  }
+  .work-project {
+    --run: 52svh;
+  }
+  .work-project h3 {
+    margin-block: 10px 16px;
+    font-size: clamp(44px, 8vw, 64px);
+  }
+  .work-tags {
+    margin-top: 16px;
+  }
+  .work-figure {
+    padding-top: 25px;
+  }
+  .work-action {
+    min-height: 46px;
+    padding: 12px 20px;
+    margin-top: 22px;
+  }
+}
+@media (max-width: 740px) {
+  .work-bar {
+    display: block;
+    padding-block: 8px;
+  }
+  .work-bar nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 6px;
+    margin-top: 5px;
+  }
+  .work-bar a {
+    min-height: 40px;
+    justify-content: start;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+  .work-intro {
+    display: block;
+    margin-block: 20px 42px;
+  }
+  .work-intro h3 {
+    font-size: 25px;
+    text-wrap: pretty;
+    margin-bottom: 12px;
+  }
+  .work-project {
+    --run: 42svh;
+  }
+  .work-project + .work-project {
+    margin-top: 96px;
+  }
+  .work-description {
+    font-size: 16px;
+  }
+  .work-tags {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .work-tags li {
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 370px) {
+  .work-bar a {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-project {
+    --run: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.work-project:target, #selected-work:target) {
+    scroll-behavior: smooth;
+  }
+}

@@ -3,7 +3,7 @@ export const navigation = {
   initial: 'S',
   home: { label: 'Home', href: './' },
   pages: [
-    { label: 'Work', href: null },
+    { label: 'Work', href: '#selected-work' },
     { label: 'About', href: null },
     { label: 'Playground', href: null },
     { label: 'Doodle Wall', href: null },

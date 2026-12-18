@@ -1,3 +1,4 @@
+import { createWork } from './work/work.js';
 import { createMarquee } from './marquee.js';
 import { createCanvas } from './canvas.js';
 import { createNavigation } from './navigation.js';
@@ -35,3 +36,4 @@ layout.observe(canvas.element);
 window.addEventListener('resize', canvas.updateMetadata);
 
 createMarquee(document.querySelector('.marquee'));
+createWork(document.querySelector('#selected-work'));
