@@ -1,11 +1,20 @@
-import { mountArtwork, ease } from './painters.js';
+import { mountArtwork, ease, RETURN_MS } from './painters.js';
+
+const HOLD = 1350;
+const REST = 400;
 
 // Scroll depth and product detail are independent inputs to each original painter.
 export function createPreview(button, project, reduced) {
+  const article = button.closest('article');
+  const returnAt = project.duration + HOLD;
+  const end = returnAt + RETURN_MS;
   let paint, world, loading, exit;
+  let repeat = false,
+    suspended = false,
+    stale = false;
   let depth = 0,
     target = 0,
-    detail = 0;
+    position = 0;
   let frame = 0,
     last = 0;
 
@@ -13,28 +22,62 @@ export function createPreview(button, project, reduced) {
     if (world) world.style.transform = `scale(${button.getBoundingClientRect().width / 1440})`;
   }
 
+  // Negative time is the pause at the opening pose. During both pauses
+  // the clock advances without repainting the illustration.
+  function pose() {
+    if (position > returnAt) return position;
+    return Math.min(project.duration, Math.max(0, position));
+  }
+
   function tick(now) {
     frame = 0;
     const dt = last ? Math.min(130, Math.max(1, now - last)) : 16;
-    const destination = button.ariaPressed === 'true' ? project.duration : 0;
+    const before = pose();
+    const previousDepth = depth;
     depth += (target - depth) * (reduced.matches ? 1 : 1 - Math.exp(-dt / 58));
     if (Math.abs(target - depth) < 0.0006) depth = target;
-    // One playhead in milliseconds. Release from the last rendered frame,
-    // even when interrupted, without changing the scroll integrator above.
-    if (reduced.matches) detail = destination;
-    else if (destination) detail = Math.min(destination, detail + dt);
-    else if (exit && detail) {
-      const elapsed = now - exit.start;
-      detail = exit.from * (1 - ease(0, exit.duration, elapsed));
+
+    const open = button.ariaPressed === 'true';
+    const loop = open && repeat && !reduced.matches;
+    if (reduced.matches) {
+      position = open ? project.duration : 0;
+      exit = null;
+    } else if (open) {
+      position += dt;
+      if (!loop) position = Math.min(project.duration, position);
+      else if (position >= end) position = position - end - REST;
+    } else if (exit) {
+      const progress = ease(0, exit.duration, now - exit.start);
+      // An interrupted return continues toward home, never back through
+      // the completed state. Re-entry picks up the very same playhead.
+      position = exit.from + (exit.to - exit.from) * progress;
+      if (progress === 1) {
+        position = 0;
+        exit = null;
+      }
     }
-    paint(depth, detail);
+
+    const after = pose();
+    if (stale || previousDepth !== depth || before !== after) {
+      stale = false;
+      paint(depth, Math.min(after, project.duration), after > returnAt ? after - returnAt : null);
+    }
     last = now;
-    if (depth !== target || detail !== destination) wake();
+    if (depth !== target || loop || exit || (open && position < project.duration)) wake();
     else last = 0;
   }
 
   function wake() {
-    if (paint && !frame) frame = requestAnimationFrame(tick);
+    if (paint && !frame && !suspended) frame = requestAnimationFrame(tick);
+  }
+
+  function suspend(value) {
+    if (suspended === value) return;
+    suspended = value;
+    if (value) {
+      cancelAnimationFrame(frame);
+      last = frame = 0;
+    } else wake();
   }
 
   async function mount() {
@@ -44,7 +87,7 @@ export function createPreview(button, project, reduced) {
     paint = mountArtwork(world, project.painter);
     resize();
     depth = target;
-    paint(depth, detail);
+    paint(depth, 0);
     // Pre-decode the hidden detail artwork while the resting pose is on screen.
     await Promise.allSettled([...world.querySelectorAll('img')].map((image) => image.decode()));
     wake();
@@ -56,40 +99,95 @@ export function createPreview(button, project, reduced) {
     load() {
       loading ??= mount();
     },
-    inspect(open) {
+    suspend,
+    inspect(open, hover = false) {
       button.ariaPressed = String(open);
-      exit = open
-        ? null
-        : {
-            from: detail,
+      repeat = hover;
+      exit = null;
+      if (!open) {
+        position = pose();
+        if (position > 0 && !reduced.matches) {
+          const to = position > returnAt ? end : 0;
+          exit = {
+            from: position,
+            to,
             start: performance.now(),
-            duration: Math.min(520, 130 + detail * 0.42),
+            duration: Math.min(520, 130 + Math.abs(to - position) * 0.42),
           };
+        }
+      }
       wake();
     },
     progress(t) {
+      // Freeze the outgoing artwork during the existing project fade.
+      // Restore its scroll pose before it can be presented again.
+      if (article.inert && (position || exit)) {
+        cancelAnimationFrame(frame);
+        frame = last = position = 0;
+        button.ariaPressed = 'false';
+        repeat = false;
+        exit = null;
+        stale = true;
+      }
+      if (stale && !article.inert) {
+        depth = target;
+        wake();
+      }
       const value = reduced.matches ? 0 : ease(0.012, 0.405, t) * (1 - ease(0.61, 0.99, t));
       if (value === target) return;
       target = value;
-      wake();
+      if (!stale || !article.inert) wake();
     },
   };
 }
 
 export function connectInteraction(previews, signal) {
-  let current, dismissed;
+  let current, dismissed, hovering;
   function dismiss() {
     current?.inspect(false);
     current = null;
+    hovering = false;
   }
-  function open(preview) {
+  function open(preview, hover = false) {
     dismiss();
     current = preview;
-    current.inspect(true);
+    hovering = hover;
+    current.inspect(true, hover);
     current.load();
   }
 
+  const offscreen = new Set();
+  function sync(preview) {
+    const outside = offscreen.has(preview);
+    if (
+      current === preview &&
+      (outside || (hovering && !document.hidden && !preview.button.matches(':hover')))
+    ) {
+      dismiss();
+    }
+    preview.suspend(document.hidden || outside);
+  }
+
+  const visibility = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const preview = previews.find((p) => p.button === entry.target);
+      if (entry.isIntersecting) offscreen.delete(preview);
+      else offscreen.add(preview);
+      sync(preview);
+    }
+  });
+  document.addEventListener('visibilitychange', () => previews.forEach(sync), { signal });
+  signal.addEventListener(
+    'abort',
+    () => {
+      visibility.disconnect();
+      previews.forEach((preview) => preview.suspend(true));
+    },
+    { once: true },
+  );
+
   for (const preview of previews) {
+    visibility.observe(preview.button);
     const { button } = preview;
     // Only movement can start hover. Scrolling under a stationary mouse
     // can fire pointerenter, and the first real move can have zero delta.
@@ -97,7 +195,7 @@ export function connectInteraction(previews, signal) {
       'pointermove',
       (event) => {
         if (event.pointerType !== 'mouse' || current === preview || dismissed === preview) return;
-        if (button.matches(':hover') && !button.closest('[inert]')) open(preview);
+        if (button.matches(':hover') && !button.closest('[inert]')) open(preview, true);
       },
       { signal },
     );
@@ -113,7 +211,7 @@ export function connectInteraction(previews, signal) {
       'click',
       () => {
         if (current === preview) {
-          dismissed = preview;
+          dismissed = button.matches(':hover') ? preview : null;
           dismiss();
         } else open(preview);
       },
@@ -125,7 +223,7 @@ export function connectInteraction(previews, signal) {
     (event) => {
       if (event.key === 'Escape' && current) {
         event.preventDefault();
-        dismissed = current;
+        dismissed = current.button.matches(':hover') ? current : null;
         dismiss();
       }
     },

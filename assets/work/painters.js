@@ -3,6 +3,15 @@ const clip = (n) => Math.min(1, Math.max(0, n)),
 const mix = (a, b, f) => a + (b - a) * f;
 export const ease = (a, b, v) => smooth((v - a) / (b - a));
 
+export const RETURN_MS = 1150;
+
+// Each layer owns its return window in the same millisecond scale. Use
+// the existing forward curves unchanged, then regroup layers on return.
+function cues(time, returning) {
+  return (start, end, leave, settle, forward = ease) =>
+    returning == null ? forward(start, end, time) : 1 - ease(leave, settle, returning);
+}
+
 // Hover cues use milliseconds. Use ease for two-sided moves, glide for settling.
 const glide = (start, end, time) => 1 - (1 - clip((time - start) / (end - start))) ** 3;
 function wipe(element, progress) {
@@ -87,10 +96,11 @@ export function makeDetector(world, node, flight) {
       s +
       ')';
   }
-  function paint(depth, time) {
-    const align = glide(0, 740, time),
+  function paint(depth, time, returning) {
+    const cue = cues(time, returning);
+    const align = cue(0, 740, 480, RETURN_MS, glide),
       d = depth * (1 - align),
-      retire = ease(105, 485, time),
+      retire = cue(105, 485, 645, 1080),
       fade = 1 - retire,
       lift = ease(0, 0.8, d);
     const paperScale = mix(1, 690 / 838, d),
@@ -100,15 +110,16 @@ export function makeDetector(world, node, flight) {
     sheet.style.height = h + 'px';
     // Match the document heading to its smaller editor counterpart. The
     // printed body retracts independently, so the two texts never blend.
-    const dock = ease(55, 640, time);
+    const dock = cue(55, 640, 570, 1050);
     paperA.style.transform = `translate(${-6 * dock}px, ${54 * d + 46 * dock}px) scale(${paperScale * (1 - 0.2 * dock)})`;
     paperA.style.clipPath = dock ? `inset(0 0 ${89 * dock}% 0)` : 'none';
     paperB.style.transform = 'translateY(' + (54 * d - (54 * w) / 690) + 'px) scale(' + w / 690 + ')';
     paperB.style.opacity = ease(0.63, 0.94, d);
     // Retire the composited 3D planes once covered so the flat editor
     // can rasterize its text at the final scale.
-    for (const layer of overview) layer.style.visibility = time >= 790 ? 'hidden' : 'visible';
-    sheet.style.opacity = 1 - ease(570, 790, time);
+    const covered = cue(570, 790, 415, 650);
+    for (const layer of overview) layer.style.visibility = covered === 1 ? 'hidden' : 'visible';
+    sheet.style.opacity = 1 - covered;
     sheet.style.clipPath = dock ? `inset(0 0 ${26 * dock}% 0 round 22px)` : 'none';
     pose(
       sheet,
@@ -123,7 +134,7 @@ export function makeDetector(world, node, flight) {
     pose(base, 145, 120, -180 + 100 * d, d, 0.92 + 0.08 * d);
     drawer.style.opacity = ease(0.0, 0.37, d) * fade;
     pose(drawer, mix(872, 809, d), mix(53, 79, d), 92 * d, d, 0.88 + 0.12 * d);
-    score.style.opacity = 1 - ease(60, 450, time);
+    score.style.opacity = 1 - cue(60, 450, 730, RETURN_MS);
     score.style.transformOrigin = '0 0';
     score.style.transform =
       'translate3d(' +
@@ -153,39 +164,39 @@ export function makeDetector(world, node, flight) {
     chart.style.opacity = fade;
     pose(fly, cx - 226.5, cy - 212.5, 163 * d, d, mix(519.72 / 453, 1, d));
     fly.style.opacity = k * fade;
-    const workspace = ease(320, 780, time);
+    const workspace = cue(320, 780, 510, 890);
     inspection.style.visibility = workspace ? 'visible' : 'hidden';
     editor.style.opacity = workspace;
     editor.style.transform = `scale(${0.97 + workspace * 0.03})`;
-    heading.style.opacity = ease(565, 755, time);
-    text.style.opacity = ease(610, 915, time);
-    const side = ease(630, 1100, time);
+    heading.style.opacity = cue(565, 755, 490, 625);
+    text.style.opacity = cue(610, 915, 360, 555);
+    const side = cue(630, 1100, 350, 630);
     report.style.transform = `translateX(${24 * (1 - side)}px)`;
     report.style.opacity = side;
-    veil.style.opacity = ease(910, 1340, time);
+    veil.style.opacity = cue(910, 1340, 145, 515);
 
     // An opaque lift covers the old type before the highlight sweeps across it.
-    const liftText = glide(940, 1550, time);
+    const liftText = cue(940, 1550, 135, 555, glide);
     focus.style.transform = `translate(${54 * (1 - liftText)}px, ${36 * (1 - liftText)}px) scale(${0.85 + 0.15 * liftText})`;
-    const mask = ease(920, 1240, time);
+    const mask = cue(920, 1240, 275, 480);
     focus.style.visibility = mask ? 'visible' : 'hidden';
     focus.style.clipPath = mask === 1 ? 'none' : `inset(${50 - 140 * mask}% -160px)`;
     highlights.forEach((line, i) => {
-      const amount = ease(1040 + i * 145, 1320 + i * 145, time);
+      const amount = cue(1040 + i * 145, 1320 + i * 145, 95, 385);
       line.style.background = `linear-gradient(#ceedda, #ceedda) no-repeat left / ${100 * amount}% 100%`;
     });
-    const move = ease(780, 1450, time);
-    cursor.style.opacity = ease(780, 1070, time);
+    const move = cue(780, 1450, 0, 670);
+    cursor.style.opacity = cue(780, 1070, 0, 165);
     cursor.style.transform = `translate(${270 * (1 - move)}px, ${135 * (1 - move)}px)`;
-    reveal(tip, glide(1460, 1850, time));
-    tipText.style.opacity = ease(1520, 1810, time);
-    const result = ease(1640, 2100, time);
+    reveal(tip, cue(1460, 1850, 0, 200, glide));
+    tipText.style.opacity = cue(1520, 1810, 0, 155);
+    const result = cue(1640, 2100, 0, 355);
     matchRow.style.transform = `translate(${46 * (1 - result)}px, ${-50 * (1 - result)}px) scale(${0.92 + 0.08 * result})`;
-    matchRow.style.opacity = glide(1640, 1920, time);
-    resultTitle.style.opacity = ease(1760, 2040, time);
-    numbers.forEach((n) => reveal(n, ease(1810, 2140, time), 6));
-    wipe(meter, ease(1850, 2300, time));
-    reveal(caption, ease(1980, 2380, time), 8);
+    matchRow.style.opacity = cue(1640, 1920, 55, 315, glide);
+    resultTitle.style.opacity = cue(1760, 2040, 25, 250);
+    numbers.forEach((n) => reveal(n, cue(1810, 2140, 25, 250), 6));
+    wipe(meter, cue(1850, 2300, 0, 265));
+    reveal(caption, cue(1980, 2380, 0, 200), 8);
   }
 
   return paint;
@@ -241,12 +252,13 @@ export function makeIllustration(world, node, flight) {
       s +
       ')';
   };
-  return (depth, time) => {
+  return (depth, time, returning) => {
+    const cue = cues(time, returning);
     const d = depth,
-      m = glide(0, 820, time),
+      m = cue(0, 820, 460, RETURN_MS, glide),
       r = d * (1 - m),
-      a = ease(0, 510, time),
-      dismissBrief = ease(110, 610, time);
+      a = cue(0, 510, 610, 1070),
+      dismissBrief = cue(110, 610, 715, RETURN_MS);
     const cs = mix(1, 709 / 824, d),
       scale = mix(cs, 0.887, m);
     const cx = mix(mix(488.408, 456.5, d) - 20 * Math.sin(Math.PI * d), 405.5, m),
@@ -254,7 +266,7 @@ export function makeIllustration(world, node, flight) {
     blend(back, 298, 141, -132 + 52 * d, r, -10 * r, 0.83 + d * 0.17);
     show(back, ease(0.01, 0.74, d) * (1 - a));
     blend(poster, cx - 412, cy - 394.343, 52.331 * r, r, mix(-4.3, -10, d) * (1 - m), scale);
-    const white = ease(180, 760, time);
+    const white = cue(180, 760, 440, 920);
     poster.style.background = 'rgba(255,255,255,' + (1 - white) + ')';
     poster.style.boxShadow =
       '0 4px 12px -3px rgba(73,43,63,' +
@@ -265,7 +277,7 @@ export function makeIllustration(world, node, flight) {
 
     for (const el of [rings, labels, headerPlate, legend]) show(el, 1 - white);
     blend(toolbar, mix(460, 538, d), mix(237, 139, d), 112.782 * r, r, -10 * r, 0.82 + 0.18 * d);
-    show(toolbar, ease(0.075, 0.64, d) * (1 - ease(0, 320, time)));
+    show(toolbar, ease(0.075, 0.64, d) * (1 - cue(0, 320, 750, 1130)));
     const refsDepth = ease(0.04, 0.98, d),
       briefDepth = ease(0.1, 1, d);
     blend(
@@ -288,25 +300,28 @@ export function makeIllustration(world, node, flight) {
       mix(1, 478 / 485, briefDepth),
     );
     show(brief, 1 - dismissBrief);
-    const pane = ease(330, 990, time);
+    const pane = cue(330, 990, 340, 815);
     show(editor, pane);
     editor.style.transform = `translateY(${30 * (1 - pane)}px) scale(${0.96 + 0.04 * pane})`;
-    tools.forEach((tool, i) => reveal(tool, glide(680 + 95 * i, 1040 + 95 * i, time), 10));
-    const select = ease(1030, 1470, time);
+    tools.forEach((tool, i) =>
+      reveal(tool, cue(680 + 95 * i, 1040 + 95 * i, 235 + i * 28, 490 + i * 28, glide), 10),
+    );
+    const select = cue(1030, 1470, 420, 605);
     show(selection, select);
     selection.style.transform = `scale(${1.04 - 0.04 * select})`;
 
-    const edit = glide(1340, 1910, time);
-    inspectLayer.style.visibility = time > 980 ? 'visible' : 'hidden';
+    const edit = cue(1340, 1910, 5, 355, glide);
+    const pointerOpacity = cue(980, 1360, 0, 175);
+    inspectLayer.style.visibility = edit || pointerOpacity ? 'visible' : 'hidden';
     show(instruction, edit);
     instruction.style.transform = `translate(${38 * (1 - edit)}px, ${12 * (1 - edit)}px)`;
-    reveal(prompt, ease(1470, 1880, time));
-    reveal(actions, ease(1610, 2000, time));
-    const move = ease(1410, 2090, time),
-      pulse = Math.sin(Math.PI * ease(2010, 2240, time));
-    show(pointer, ease(980, 1360, time));
+    reveal(prompt, cue(1470, 1880, 0, 265));
+    reveal(actions, cue(1610, 2000, 0, 250));
+    const move = cue(1410, 2090, 0, 800),
+      pulse = returning == null ? Math.sin(Math.PI * ease(2010, 2240, time)) : 0;
+    show(pointer, pointerOpacity);
     // A shared wipe replaces the cutaway without crossfading two hearts.
-    const swap = ease(2160, 2580, time);
+    const swap = cue(2160, 2580, 100, 450);
     original.style.clipPath = swap === 0 ? 'none' : `inset(0 0 0 ${100 * swap}%)`;
     wipe(exterior, swap);
     pointer.style.transform =
@@ -363,14 +378,15 @@ export function makeReview(world) {
     el.style.width = w + 'px';
     el.style.height = h + 'px';
   };
-  return (d, time) => {
-    const turn = glide(0, 780, time),
+  return (d, time, returning) => {
+    const cue = cues(time, returning);
+    const turn = cue(0, 780, 525, RETURN_MS, glide),
       r = d * (1 - turn),
-      sheet = glide(160, 845, time),
-      away = ease(120, 510, time),
-      focus = ease(270, 960, time),
-      second = ease(430, 1150, time),
-      revealSource = glide(1140, 1810, time);
+      sheet = cue(160, 845, 645, 1035, glide),
+      away = cue(120, 510, 575, 865),
+      focus = cue(270, 960, 355, 945),
+      second = cue(430, 1150, 445, 985),
+      revealSource = cue(1140, 1810, 135, 485, glide);
     const D = (a, b) => mix(a, b, d);
     pose(
       report,
@@ -393,9 +409,9 @@ export function makeReview(world) {
     );
     claim.style.boxShadow =
       'inset 0 0 0 1.6px #c8d6ea,0 ' + 22 * d + 'px ' + 46 * d + 'px -5px rgba(20,77,66,' + 0.22 * d + ')';
-    fade(claim, 1 - ease(0, 330, time));
-    reveal(heading, ease(505, 775, time));
-    reveal(reading, ease(720, 1040, time));
+    fade(claim, 1 - cue(0, 330, 785, RETURN_MS));
+    reveal(heading, cue(505, 775, 315, 565));
+    reveal(reading, cue(720, 1040, 225, 450));
     pose(paper, 720, 450 + 24 * (1 - sheet), 0, 0, 0, 0.91 + 0.09 * sheet);
     fade(paper, sheet);
     const tilt = r * (1 - focus),
@@ -425,12 +441,12 @@ export function makeReview(world) {
       const label = i ? no : yes;
       label.style.transform = pos(K(30, 21), K(28, 18)) + ' scale(' + K(1, i ? 186 / 216 : 145 / 174) + ')';
       // Retire the compact line breaks before the expanded copy appears.
-      fade(small[i], 1 - ease(110 + i * 140, 435 + i * 140, time));
-      reveal(big[i], ease(560 + i * 200, 935 + i * 200, time), 8);
+      fade(small[i], 1 - cue(110 + i * 140, 435 + i * 140, 665 + 65 * i, 955 + 65 * i));
+      reveal(big[i], cue(560 + i * 200, 935 + i * 200, 295 + 55 * i, 545 + 55 * i), 8);
     }
     gap.style.transform = pos(mix(32, 22, second), mix(197, 131, second));
-    fade(gap, 1 - ease(180, 510, time) + ease(1670, 2110, time));
-    const pull = ease(250, 1010, time);
+    fade(gap, 1 - cue(180, 510, 760, 1090) + cue(1670, 2110, 55, 290));
+    const pull = cue(250, 1010, 495, 1020);
     const scale = D(1, 491 / 516);
     const base =
       pos(D(1121, 1056.5), D(302, 287.8), 119 * tilt) +
@@ -455,10 +471,10 @@ export function makeReview(world) {
     dim(citation, 464 + 83 * pull + 46 * revealSource, 90 + 259 * revealSource);
     citation.style.boxShadow = '0 20px 46px -4px rgba(14,72,51,' + 0.215 * pull + ')';
     citation.style.padding = 23 * revealSource + 'px';
-    reveal(excerpt, ease(1430, 1860, time));
-    const travel = ease(660, 1190, time),
-      press = Math.sin(Math.PI * ease(1080, 1350, time));
-    fade(cursor, ease(620, 930, time));
+    reveal(excerpt, cue(1430, 1860, 0, 235));
+    const travel = cue(660, 1190, 0, 800),
+      press = returning == null ? Math.sin(Math.PI * ease(1080, 1350, time)) : 0;
+    fade(cursor, cue(620, 930, 0, 175));
     cursor.style.transform =
       pos(mix(809, 607, travel), mix(576, 480, travel) - 41 * Math.sin(Math.PI * travel)) +
       ' scale(' +
@@ -466,7 +482,7 @@ export function makeReview(world) {
       ')';
     marks.forEach((n, i) => {
       const from = [855, 1020, 1810, 1970, 2130][i];
-      n.style.setProperty('--progress', 100 * ease(from, from + 410, time) + '%');
+      n.style.setProperty('--progress', 100 * cue(from, from + 410, i < 2 ? 90 : 0, i < 2 ? 365 : 195) + '%');
     });
   };
 }
@@ -515,15 +531,16 @@ export function makeHealth(world) {
   const left = [1067.5, 1074.5, 1055],
     top = [193, 418.5, 647.5],
     scale = [493 / 562, 491 / 562, 536 / 562];
-  return (depth, time) => {
+  return (depth, time, returning) => {
+    const cue = cues(time, returning);
     const d = depth,
-      turn = glide(0, 840, time),
+      turn = cue(0, 840, 485, RETURN_MS, glide),
       D = (a, b) => mix(a, b, d),
       L = (a, b) => mix(a, b, turn);
     const fall = d * (1 - turn),
-      hide = ease(0, 610, time),
-      settle = ease(460, 1100, time),
-      fadeOld = 1 - ease(80, 450, time);
+      hide = cue(0, 610, 520, 1110),
+      settle = cue(460, 1100, 425, 815),
+      fadeOld = 1 - cue(80, 450, 885, RETURN_MS);
 
     const panelDepth = d * fadeOld;
     const w = D(707, 658),
@@ -539,10 +556,10 @@ export function makeHealth(world) {
       (w / 748) * (1 - 0.12 * hide),
     );
     // Clear the foreground type before revealing the document behind it.
-    show(grid, 1 - ease(90, 400, time));
-    show(label, 1 - ease(85, 380, time));
-    show(pickHeader, 1 - ease(130, 440, time));
-    show(pick, 1 - ease(395, 625, time));
+    show(grid, 1 - cue(90, 400, 740, 1050));
+    show(label, 1 - cue(85, 380, 705, 1000));
+    show(pickHeader, 1 - cue(130, 440, 660, 905));
+    show(pick, 1 - cue(395, 625, 430, 660));
     const tilt = ease(0.025, 1, d),
       pulse = Math.sin(Math.PI * ease(0.03, 0.53, d));
     place(
@@ -556,16 +573,16 @@ export function makeHealth(world) {
     );
     action.style.boxShadow =
       '0 ' + (4 + 19 * tilt) + 'px ' + (9 + 30 * tilt) + 'px rgba(25,63,154,' + (0.13 + 0.1 * tilt) + ')';
-    show(action, 1 - ease(0, 310, time));
+    show(action, 1 - cue(0, 310, 880, RETURN_MS));
     place(draft, L(505, 416), L(443, 450), -165 * fall, fall, -11 * fall, L(744 / 648, 1), L(638 / 712, 1));
-    show(draft, Math.max(ease(0.007, 0.51, d), ease(100, 620, time)));
+    show(draft, Math.max(ease(0.007, 0.51, d), cue(100, 620, 680, 1060)));
     draft.style.borderRadius = '22px ' + 22 * (1 - settle) + 'px ' + 22 * (1 - settle) + 'px 22px';
     show(long, 0.67 * fadeOld);
     show(title, 0.6 + 0.4 * settle);
-    paras.forEach((p, i) => reveal(p, ease(465 + i * 110, 840 + i * 110, time), 9));
+    paras.forEach((p, i) => reveal(p, cue(465 + i * 110, 840 + i * 110, 475, 755), 9));
     for (let i = 0; i < 3; i++) {
       const a = ease(0.015 * i, 0.87 + i * 0.065, d);
-      const exit = ease(105 * i, 445 + 105 * i, time),
+      const exit = cue(105 * i, 445 + 105 * i, 550 + 90 * i, 970 + 90 * i),
         angle = a * (1 - exit);
       const x = mix(1095, left[i], a),
         y = mix(211 + i * 237, top[i], a);
@@ -588,9 +605,9 @@ export function makeHealth(world) {
           (0.16 + 0.15 * angle) +
           ')';
     }
-    const panel = ease(660, 1110, time),
-      showHeader = glide(840, 1270, time);
-    const open = ease(1200, 1830, time);
+    const panel = cue(660, 1110, 390, 640),
+      showHeader = cue(840, 1270, 450, 645, glide);
+    const open = cue(1200, 1830, 110, 535);
     place(editor, 1044 + 53 * (1 - panel), 450, 0, 0, 0, 1);
     show(editor, panel);
     editContent.style.opacity = 0.83 - 0.31 * open;
@@ -601,17 +618,17 @@ export function makeHealth(world) {
     drawer.style.transform = pos(leftEdge, topEdge + 12 * (1 - showHeader)) + ' scale(' + size + ')';
     drawer.style.height = height + 'px';
     show(drawer, showHeader);
-    arrowhead.style.transform = 'rotate(' + 180 * (1 - ease(1200, 1610, time)) + 'deg)';
+    arrowhead.style.transform = 'rotate(' + 180 * (1 - cue(1200, 1610, 125, 465)) + 'deg)';
     rows.forEach((row, i) => {
       const start = 1505 + i * 170;
-      reveal(row, glide(start, start + 410, time));
-      reveal(scores[i], ease(start + 115, start + 515, time), 6);
+      reveal(row, cue(start, start + 410, 35 * i, 225 + 35 * i, glide));
+      reveal(scores[i], cue(start + 115, start + 515, 20 * i, 195 + 20 * i), 6);
     });
-    const move = ease(720, 1190, time),
-      press = Math.sin(Math.PI * ease(1100, 1330, time));
+    const move = cue(720, 1190, 0, 750),
+      press = returning == null ? Math.sin(Math.PI * ease(1100, 1330, time)) : 0;
     const cx = mix(1098, leftEdge + 650 * size, move) + 48 * Math.sin(Math.PI * move);
     const cy = mix(600, topEdge + 49 * size, move) - 19 * Math.sin(Math.PI * move);
     cursor.style.transform = pos(cx, cy) + ' scale(' + (0.742 - 0.105 * press) + ')';
-    show(cursor, ease(735, 1020, time));
+    show(cursor, cue(735, 1020, 0, 180));
   };
 }
