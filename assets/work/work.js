@@ -11,12 +11,14 @@ function present(root, project, index, reduced) {
   root.querySelector('nav').append(link);
 
   const article = document.createElement('article');
-  article.id = id;
+  const stop = document.createElement('span');
+  stop.className = 'work-stop';
+  stop.setAttribute('aria-hidden', 'true');
+  root.prepend(stop);
   article.tabIndex = -1;
   article.className = 'work-project';
   article.setAttribute('aria-labelledby', id + '-title');
   article.innerHTML = `
-    <div class="work-pin">
       <div class="work-copy">
         <p class="work-category">${category}</p>
         <h3 id="${id}-title">${title}</h3>
@@ -36,10 +38,10 @@ function present(root, project, index, reduced) {
         </svg></a>`
           : '<span class="work-action" aria-disabled="true">Case Study Coming Soon</span>'
       }
-    </div>`;
-  root.append(article);
+    `;
+  root.querySelector('.work-stage').append(article);
   const preview = createPreview(article.querySelector('button'), project, reduced);
-  return { article, link, preview, pin: article.firstElementChild };
+  return { id, article, link, preview, stop };
 }
 
 export function createWork(root) {
@@ -64,81 +66,109 @@ export function createWork(root) {
     { rootMargin: '100% 0px' },
   );
 
-  let active, frame;
-  function update() {
-    frame = 0;
-    const center = scrollY + innerHeight * 0.5;
-    let closest = rows[0];
-    for (const row of rows) {
-      if (Math.abs(row.center - center) < Math.abs(closest.center - center)) closest = row;
-      row.preview.progress((scrollY - row.start) / row.range);
-    }
-    if (closest === active) return;
-    active?.link.removeAttribute('aria-current');
-    active = closest;
-    active.link.setAttribute('aria-current', 'location');
+  const stage = root.querySelector('.work-stage');
+  const viewport = root.querySelector('.work-viewport');
+  const desktop = matchMedia('(min-width: 901px) and (min-height: 640px)');
+  let pinned, start, step, active, frame;
+
+  function select(index) {
+    if (active === index) return;
+    active = index;
+    rows.forEach(({ article, link }, i) => {
+      article.inert = pinned && i !== index;
+      if (i === index) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
   }
 
-  // Cache document coordinates. A short screen can scroll the copy above the
-  // viewport before the artwork pins, keeping the whole preview reachable.
+  function update() {
+    frame = 0;
+    if (pinned) {
+      // Each stop opens on the assembled artwork. Leave room on both sides
+      // of the changeover for the outgoing layers to settle and the next to enter.
+      const position = Math.max(0, (scrollY - start) / step);
+      const index = Math.min(rows.length - 1, Math.floor(position + .07));
+      select(index);
+      rows.forEach(({ preview }, i) => preview.progress((position - i - .05) / .8));
+      return;
+    }
+
+    const center = scrollY + innerHeight / 2;
+    let closest = 0;
+    rows.forEach((row, i) => {
+      if (Math.abs(row.center - center) < Math.abs(rows[closest].center - center)) closest = i;
+      row.preview.progress((scrollY - row.start) / row.range);
+    });
+    select(closest);
+  }
+
   function measure() {
-    const anchor = bar.offsetHeight + 20;
-    const viewport = document.documentElement.clientHeight;
-    for (const row of rows) {
-      const rect = row.article.getBoundingClientRect();
-      const height = row.pin.getBoundingClientRect().height;
-      row.top = Math.min(Math.max(anchor, viewport * 0.115), viewport - height - 28);
-      row.start = rect.top + scrollY - row.top;
-      row.center = rect.top + scrollY + rect.height / 2;
-      row.range = Math.max(1, rect.height - height);
+    const height = document.documentElement.clientHeight;
+    const previous = pinned ? (scrollY - start) / step : -1;
+    const candidate = desktop.matches && !reduced.matches;
+    root.toggleAttribute('data-pinned', candidate);
+    const fits = candidate && stage.getBoundingClientRect().bottom - viewport.getBoundingClientRect().top <= height - 12;
+    root.toggleAttribute('data-pinned', fits);
+    if (pinned !== fits) {
+      dismiss();
+      pinned = fits;
+      active = undefined;
+      for (const { article, stop, id } of rows) {
+        (pinned ? article : stop).removeAttribute('id');
+        (pinned ? stop : article).id = id;
+        stop.hidden = !pinned;
+      }
     }
-    for (const row of rows) {
-      row.article.style.setProperty('--pin', row.top + 'px');
-      row.article.style.setProperty('--anchor', Math.max(anchor, row.top) + 'px');
-      row.preview.resize();
+
+    start = root.getBoundingClientRect().top + scrollY;
+    step = Math.round(height * .96);
+    if (pinned) {
+      root.style.setProperty('--travel', step * rows.length + 'px');
+      rows.forEach(({ stop }, i) => stop.style.top = i * step + 'px');
+      if (previous >= 0 && previous <= rows.length) {
+        const top = start + previous * step;
+        if (Math.abs(scrollY - top) > 1) window.scrollTo({ top, behavior: 'instant' });
+      }
+    } else {
+      const anchor = bar.offsetHeight + 20;
+      root.style.setProperty('--anchor', anchor + 'px');
+      const end = document.documentElement.scrollHeight - height;
+      for (const row of rows) {
+        const rect = row.article.getBoundingClientRect();
+        const image = row.preview.button.getBoundingClientRect();
+        row.center = rect.top + scrollY + rect.height / 2;
+        row.start = rect.top + scrollY - anchor;
+        row.range = Math.max(1, Math.min(end, image.top + scrollY - anchor) - row.start);
+      }
     }
-    // Leave enough room for the final artwork to finish recomposing.
-    const last = rows.at(-1);
-    const clearance = viewport - last.top - last.pin.offsetHeight;
-    root.style.setProperty('--end-space', Math.ceil(clearance) + 'px');
+    rows.forEach(({ preview }) => preview.resize());
     update();
   }
 
   const layout = new ResizeObserver(measure);
   layout.observe(document.body);
+  layout.observe(stage);
   layout.observe(bar);
-  for (const { article, pin } of rows) {
+  layout.observe(root.querySelector('.work-intro'));
+  for (const { article, link, preview } of rows) {
     nearby.observe(article);
-    layout.observe(article);
-    layout.observe(pin);
+    link.addEventListener('click', () => {
+      dismiss();
+      preview.load();
+    }, { signal });
   }
   window.addEventListener('resize', measure, { signal });
-  window.addEventListener(
-    'scroll',
-    () => {
-      dismiss();
-      if (!frame) frame = requestAnimationFrame(update);
-    },
-    { passive: true, signal },
-  );
+  window.addEventListener('scroll', () => {
+    dismiss();
+    if (!frame) frame = requestAnimationFrame(update);
+  }, { passive: true, signal });
   reduced.addEventListener('change', measure, { signal });
   measure();
 
-  // Keep native fragment history, including back/forward and copied links.
-  for (const { link, preview } of rows) {
-    link.addEventListener(
-      'click',
-      () => {
-        dismiss();
-        preview.load();
-      },
-      { signal },
-    );
-  }
-  const destination = rows.find((row) => '#' + row.article.id === location.hash);
+  const destination = rows.find(row => '#' + row.id === location.hash);
   if (destination) {
     destination.preview.load();
-    destination.article.scrollIntoView({ behavior: 'instant' });
+    (pinned ? destination.stop : destination.article).scrollIntoView({ behavior: 'instant' });
   }
 
   return () => {

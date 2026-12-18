@@ -4,13 +4,16 @@
   --dots: radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px))
     center top / var(--dot-spacing) var(--dot-spacing);
   background: var(--dots), var(--canvas-color);
-  padding-block: clamp(32px, 5vw, 84px) max(10svh, var(--end-space, 0px));
+  position: relative;
   isolation: isolate;
+}
+.work-viewport {
+  padding-block: clamp(32px, 5vw, 84px) 12svh;
 }
 
 .work-bar,
 .work-intro,
-.work-project {
+.work-stage {
   margin-inline: var(--gutter);
 }
 
@@ -79,7 +82,7 @@
 }
 
 .work-intro,
-.work-pin {
+.work-project {
   display: grid;
   grid-template-columns: var(--columns);
   column-gap: 5%;
@@ -109,21 +112,11 @@
   text-wrap: pretty;
 }
 
-.work-project {
-  --run: 92svh;
-  scroll-margin-top: var(--anchor, 90px);
-}
 .work-project + .work-project {
   margin-top: clamp(92px, 21svh, 260px);
 }
-.work-project::after {
-  content: '';
-  display: block;
-  height: var(--run);
-}
-.work-pin {
-  position: sticky;
-  top: var(--pin, 90px);
+.work-project {
+  scroll-margin-top: var(--anchor, 90px);
   grid-template-rows: auto 1fr;
   grid-template-areas: 'copy image' 'action image';
 }
@@ -219,7 +212,7 @@ a.work-action:hover {
   }
 }
 @media (min-width: 1001px) and (max-height: 810px) {
-  #selected-work { padding-block-start: 32px; }
+  .work-viewport { padding-block-start: 32px; }
   .work-figure { padding-top: 28px; }
 }
 @media (max-width: 1000px) {
@@ -232,12 +225,9 @@ a.work-action:hover {
   }
 }
 @media (max-width: 900px) {
-  .work-pin {
+  .work-project {
     grid-template-columns: 1fr;
     grid-template-areas: 'copy' 'image' 'action';
-  }
-  .work-project {
-    --run: 52svh;
   }
   .work-project h3 {
     margin-block: 10px 16px;
@@ -281,9 +271,6 @@ a.work-action:hover {
     text-wrap: pretty;
     margin-bottom: 12px;
   }
-  .work-project {
-    --run: 42svh;
-  }
   .work-project + .work-project {
     margin-top: 96px;
   }
@@ -303,14 +290,57 @@ a.work-action:hover {
     font-size: 10px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .work-project {
-    --run: 0px;
-  }
+
+/* One viewport, with fragment targets along the document's scroll path. */
+.work-stop {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+#selected-work[data-pinned] {
+  --gutter: max(5%, (100% - min(1340px, 162svh)) / 2);
+  height: calc(100vh + var(--travel));
+}
+[data-pinned] .work-viewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding-block: clamp(16px, 25svh - 160px, 84px) 0;
+  background: var(--dots), var(--canvas-color);
+}
+[data-pinned] .work-bar {
+  position: static;
+  background: transparent;
+}
+[data-pinned] .work-stage {
+  display: grid;
+}
+[data-pinned] .work-project {
+  grid-area: 1 / 1;
+  margin: 0;
+  align-self: start;
+}
+[data-pinned] .work-project[inert] {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 150ms;
+}
+[data-pinned] .work-project > * {
+  transition: opacity 210ms ease-out 95ms, transform 280ms ease-out 75ms;
+}
+[data-pinned] .work-project[inert] > * {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 140ms ease-in, transform 150ms ease-in;
+}
+[data-pinned] .work-project[inert] .work-figure {
+  transform: translateX(10px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.work-project:target, #selected-work:target) {
+  html:has(.work-project:target, .work-stop:target, #selected-work:target) {
     scroll-behavior: smooth;
   }
 }
