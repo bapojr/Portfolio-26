@@ -3,6 +3,25 @@ const clip = (n) => Math.min(1, Math.max(0, n)),
 const mix = (a, b, f) => a + (b - a) * f;
 export const ease = (a, b, v) => smooth((v - a) / (b - a));
 
+// Hover cues use milliseconds. Use ease for two-sided moves, glide for settling.
+const glide = (start, end, time) => 1 - (1 - clip((time - start) / (end - start))) ** 3;
+function wipe(element, progress) {
+  element.style.clipPath = progress === 1 ? 'none' : `inset(0 ${100 * (1 - progress)}% 0 0)`;
+}
+function reveal(element, progress, distance = 14) {
+  element.style.opacity = progress;
+  element.style.transform = `translateY(${distance * (1 - progress)}px)`;
+}
+
+// Keep flat editor text and illustration edges out of the artboard's 3D
+// projection while the original paper moves above them.
+function placeBehind(element, paper) {
+  const layer = document.createElement('div');
+  layer.className = 'inspect';
+  paper.before(layer);
+  layer.append(element);
+}
+
 // Artboard coordinates stay in the original 1440 × 900 space.
 export function mountArtwork(world, makePainter) {
   const node = (id) => world.querySelector(`[data-f="${id}"], [data-i="${id}"]`);
@@ -35,6 +54,18 @@ export function makeDetector(world, node, flight) {
     tip = node(1770),
     cursor = node(1772),
     matchRow = node(1774);
+  placeBehind(editor, sheet);
+  const overview = [base, sheet, drawer, score, chart, fly];
+  const heading = node(1540),
+    text = node(1539),
+    report = node(1571),
+    veil = node(1754);
+  const highlights = [1762, 1764, 1766].map(node);
+  const numbers = [1811, 1828, 1829].map(node);
+  const meter = node(1818),
+    caption = node(1812),
+    resultTitle = node(1810),
+    tipText = node(1771);
   node(868).remove();
   node(883).remove();
 
@@ -56,35 +87,49 @@ export function makeDetector(world, node, flight) {
       s +
       ')';
   }
-  function paint(depth, look) {
-    const d = depth,
-      l = look,
-      fade = 1 - ease(0.38, 0.57, l),
-      lift = ease(0, 0.8, d),
-      f = ease(0.25, 0.88, d);
+  function paint(depth, time) {
+    const align = glide(0, 740, time),
+      d = depth * (1 - align),
+      retire = ease(105, 485, time),
+      fade = 1 - retire,
+      lift = ease(0, 0.8, d);
     const paperScale = mix(1, 690 / 838, d),
       w = 838 * paperScale,
       h = mix(1086, 624, d);
     sheet.style.width = w + 'px';
     sheet.style.height = h + 'px';
-    paperA.style.transform = 'translateY(' + 54 * d + 'px) scale(' + paperScale + ')';
+    // Match the document heading to its smaller editor counterpart. The
+    // printed body retracts independently, so the two texts never blend.
+    const dock = ease(55, 640, time);
+    paperA.style.transform = `translate(${-6 * dock}px, ${54 * d + 46 * dock}px) scale(${paperScale * (1 - 0.2 * dock)})`;
+    paperA.style.clipPath = dock ? `inset(0 0 ${89 * dock}% 0)` : 'none';
     paperB.style.transform = 'translateY(' + (54 * d - (54 * w) / 690) + 'px) scale(' + w / 690 + ')';
-    paperA.style.opacity = 1;
-    sheet.style.opacity = fade;
     paperB.style.opacity = ease(0.63, 0.94, d);
-    pose(sheet, mix(108, 111, d) - 26 * Math.sin(Math.PI * d), mix(107.83, 108, d) + l * 22, 45 * d, d, 1);
-    sheet.style.transform += ' rotateZ(' + -3.7 * (1 - d) + 'deg)';
+    // Retire the composited 3D planes once covered so the flat editor
+    // can rasterize its text at the final scale.
+    for (const layer of overview) layer.style.visibility = time >= 790 ? 'hidden' : 'visible';
+    sheet.style.opacity = 1 - ease(570, 790, time);
+    sheet.style.clipPath = dock ? `inset(0 0 ${26 * dock}% 0 round 22px)` : 'none';
+    pose(
+      sheet,
+      mix(108, 111, d) - 26 * Math.sin(Math.PI * d) - 31 * align,
+      mix(107.83, 108, d) - 17 * align,
+      45 * d,
+      d,
+      1 - 0.12 * align,
+    );
+    sheet.style.transform += ' rotateZ(' + -3.7 * (1 - d) * (1 - align) + 'deg)';
     base.style.opacity = lift * fade;
     pose(base, 145, 120, -180 + 100 * d, d, 0.92 + 0.08 * d);
     drawer.style.opacity = ease(0.0, 0.37, d) * fade;
     pose(drawer, mix(872, 809, d), mix(53, 79, d), 92 * d, d, 0.88 + 0.12 * d);
-    score.style.opacity = fade;
+    score.style.opacity = 1 - ease(60, 450, time);
     score.style.transformOrigin = '0 0';
     score.style.transform =
       'translate3d(' +
-      mix(824, 1019.5, d) +
+      (mix(824, 1019.5, d) + 74 * align) +
       'px,' +
-      (mix(67, 452, d) + 40 * l) +
+      (mix(67, 452, d) - 18 * align) +
       'px,' +
       92 * d +
       'px) rotateX(' +
@@ -102,29 +147,45 @@ export function makeDetector(world, node, flight) {
       ')';
     score.style.clipPath = d <= 0.67 ? 'none' : 'inset(0 0 ' + 100 * ease(0.67, 0.94, d) + '% 0 round 16px)';
     const k = ease(0.53, 0.97, d),
-      cx = mix(1083.86, 977.5, d) + Math.sin(Math.PI * d) * 50,
-      cy = mix(590.75, 555.5, d) + 40 * l;
+      cx = mix(1083.86, 977.5, d) + Math.sin(Math.PI * d) * 50 + 63 * retire,
+      cy = mix(590.75, 555.5, d) + 24 * retire;
     pose(chart, cx - 259.86, cy - 243.35, 163 * d, d, mix(1, 453 / 519.72, d));
     chart.style.opacity = fade;
     pose(fly, cx - 226.5, cy - 212.5, 163 * d, d, mix(519.72 / 453, 1, d));
     fly.style.opacity = k * fade;
-    const e = ease(0.05, 0.41, l),
-      a = ease(0.17, 0.67, l),
-      b = ease(0.4, 0.84, l),
-      c = ease(0.58, 1, l);
-    inspection.style.visibility = l <= 0.001 ? 'hidden' : 'visible';
-    editor.style.opacity = e;
-    editor.style.transform = 'scale(' + (1.04 - 0.04 * e) + ')';
-    focus.style.transform =
-      'translate(' + 70 * (1 - a) + 'px,' + 38 * (1 - a) + 'px) scale(' + (0.73 + 0.27 * a) + ')';
-    focus.style.opacity = a;
-    cursor.style.opacity = ease(0.08, 0.33, l);
-    cursor.style.transform = 'translate(' + 270 * (1 - b) + 'px,' + 135 * (1 - b) + 'px)';
-    tip.style.opacity = b;
-    tip.style.transform = 'translateY(' + 15 * (1 - b) + 'px) scale(' + (0.87 + 0.13 * b) + ')';
-    matchRow.style.transform =
-      'translate(' + 92 * (1 - c) + 'px,' + -81 * (1 - c) + 'px) scale(' + (0.56 + 0.44 * c) + ')';
-    matchRow.style.opacity = c;
+    const workspace = ease(320, 780, time);
+    inspection.style.visibility = workspace ? 'visible' : 'hidden';
+    editor.style.opacity = workspace;
+    editor.style.transform = `scale(${0.97 + workspace * 0.03})`;
+    heading.style.opacity = ease(565, 755, time);
+    text.style.opacity = ease(610, 915, time);
+    const side = ease(630, 1100, time);
+    report.style.transform = `translateX(${24 * (1 - side)}px)`;
+    report.style.opacity = side;
+    veil.style.opacity = ease(910, 1340, time);
+
+    // An opaque lift covers the old type before the highlight sweeps across it.
+    const liftText = glide(940, 1550, time);
+    focus.style.transform = `translate(${54 * (1 - liftText)}px, ${36 * (1 - liftText)}px) scale(${0.85 + 0.15 * liftText})`;
+    const mask = ease(920, 1240, time);
+    focus.style.visibility = mask ? 'visible' : 'hidden';
+    focus.style.clipPath = mask === 1 ? 'none' : `inset(${50 - 140 * mask}% -160px)`;
+    highlights.forEach((line, i) => {
+      const amount = ease(1040 + i * 145, 1320 + i * 145, time);
+      line.style.background = `linear-gradient(#ceedda, #ceedda) no-repeat left / ${100 * amount}% 100%`;
+    });
+    const move = ease(780, 1450, time);
+    cursor.style.opacity = ease(780, 1070, time);
+    cursor.style.transform = `translate(${270 * (1 - move)}px, ${135 * (1 - move)}px)`;
+    reveal(tip, glide(1460, 1850, time));
+    tipText.style.opacity = ease(1520, 1810, time);
+    const result = ease(1640, 2100, time);
+    matchRow.style.transform = `translate(${46 * (1 - result)}px, ${-50 * (1 - result)}px) scale(${0.92 + 0.08 * result})`;
+    matchRow.style.opacity = glide(1640, 1920, time);
+    resultTitle.style.opacity = ease(1760, 2040, time);
+    numbers.forEach((n) => reveal(n, ease(1810, 2140, time), 6));
+    wipe(meter, ease(1850, 2300, time));
+    reveal(caption, ease(1980, 2380, time), 8);
   }
 
   return paint;
@@ -148,11 +209,13 @@ export function makeIllustration(world, node, flight) {
     rings = world.querySelector('[data-plate="1044"]'),
     headerPlate = world.querySelector('[data-plate="1121"]'),
     legend = world.querySelector('[data-plate="1136"]');
-  const copy = original.cloneNode(true);
-  copy.removeAttribute('data-i');
-  copy.classList.add('zoom-copy');
-  selection.insertBefore(copy, exterior);
+  const tools = [1223, 1228, 1232, 1238, 1244].map(node);
+  const prompt = node(1305),
+    actions = node(1308);
+  // The original heart stays above the selection, in one coordinate space.
   world.insertBefore(editor, poster);
+  placeBehind(selection, poster);
+  selection.style.willChange = 'transform, opacity';
   node(1049).remove();
   inspectLayer.classList.add('inspectArt');
   world.append(inspectLayer);
@@ -178,24 +241,20 @@ export function makeIllustration(world, node, flight) {
       s +
       ')';
   };
-  return (depth, look) => {
+  return (depth, time) => {
     const d = depth,
-      l = look,
-      m = ease(0.01, 0.416, l),
+      m = glide(0, 820, time),
       r = d * (1 - m),
-      a = ease(0, 0.32, l),
-      open = ease(0.39, 0.49, l),
-      edit = ease(0.34, 0.65, l),
-      press = ease(0.62, 0.8, l),
-      swap = ease(0.76, 0.98, l);
+      a = ease(0, 510, time),
+      dismissBrief = ease(110, 610, time);
     const cs = mix(1, 709 / 824, d),
       scale = mix(cs, 0.887, m);
     const cx = mix(mix(488.408, 456.5, d) - 20 * Math.sin(Math.PI * d), 405.5, m),
-      cy = mix(mix(469.344, 457.307, d), 510.02 - 46 * 0.887, m);
+      cy = mix(mix(469.344, 457.307, d), 510.02 - 43.334 * 0.887, m);
     blend(back, 298, 141, -132 + 52 * d, r, -10 * r, 0.83 + d * 0.17);
     show(back, ease(0.01, 0.74, d) * (1 - a));
     blend(poster, cx - 412, cy - 394.343, 52.331 * r, r, mix(-4.3, -10, d) * (1 - m), scale);
-    const white = ease(0.04, 0.38, l);
+    const white = ease(180, 760, time);
     poster.style.background = 'rgba(255,255,255,' + (1 - white) + ')';
     poster.style.boxShadow =
       '0 4px 12px -3px rgba(73,43,63,' +
@@ -203,10 +262,10 @@ export function makeIllustration(world, node, flight) {
       '), 0 24px 49px -5px rgba(119,51,40,' +
       0.16 * (1 - white) +
       ')';
-    show(poster, 1 - ease(0.49, 0.52, l));
+
     for (const el of [rings, labels, headerPlate, legend]) show(el, 1 - white);
     blend(toolbar, mix(460, 538, d), mix(237, 139, d), 112.782 * r, r, -10 * r, 0.82 + 0.18 * d);
-    show(toolbar, ease(0.075, 0.64, d) * (1 - ease(0, 0.18, l)));
+    show(toolbar, ease(0.075, 0.64, d) * (1 - ease(0, 320, time)));
     const refsDepth = ease(0.04, 0.98, d),
       briefDepth = ease(0.1, 1, d);
     blend(
@@ -221,36 +280,35 @@ export function makeIllustration(world, node, flight) {
     show(references, 1 - a);
     blend(
       brief,
-      mix(898, 823.5, briefDepth) + 80 * a,
-      mix(453, 537.5, briefDepth) + 28 * a,
+      mix(898, 823.5, briefDepth) + 80 * dismissBrief,
+      mix(453, 537.5, briefDepth) + 28 * dismissBrief,
       179.984 * briefDepth,
       briefDepth,
       -10 * briefDepth,
       mix(1, 478 / 485, briefDepth),
     );
-    show(brief, 1 - a);
-    inspectLayer.style.visibility = l <= 0.0001 ? 'hidden' : 'visible';
-    const pane = ease(0.16, 0.42, l);
+    show(brief, 1 - dismissBrief);
+    const pane = ease(330, 990, time);
     show(editor, pane);
-    editor.style.transform = 'scale(' + (0.94 + 0.06 * pane) + ') translateY(' + 22 * (1 - pane) + 'px)';
-    selection.style.zIndex = '1';
-    instruction.style.zIndex = '2';
-    show(selection, open);
-    show(copy, 1 - ease(0.92, 0.98, l));
-    show(exterior, swap);
-    selection.style.transform = 'scale(' + (1 - 0.012 * Math.sin(Math.PI * swap)) + ')';
+    editor.style.transform = `translateY(${30 * (1 - pane)}px) scale(${0.96 + 0.04 * pane})`;
+    tools.forEach((tool, i) => reveal(tool, glide(680 + 95 * i, 1040 + 95 * i, time), 10));
+    const select = ease(1030, 1470, time);
+    show(selection, select);
+    selection.style.transform = `scale(${1.04 - 0.04 * select})`;
+
+    const edit = glide(1340, 1910, time);
+    inspectLayer.style.visibility = time > 980 ? 'visible' : 'hidden';
     show(instruction, edit);
-    instruction.style.transform =
-      'translate3d(' +
-      56 * (1 - edit) +
-      'px,' +
-      22 * (1 - edit) +
-      'px,0) scale(' +
-      (0.89 + 0.11 * edit) +
-      ')';
-    const move = ease(0.34, 0.79, l),
-      pulse = Math.sin(Math.PI * press);
-    show(pointer, ease(0.28, 0.46, l));
+    instruction.style.transform = `translate(${38 * (1 - edit)}px, ${12 * (1 - edit)}px)`;
+    reveal(prompt, ease(1470, 1880, time));
+    reveal(actions, ease(1610, 2000, time));
+    const move = ease(1410, 2090, time),
+      pulse = Math.sin(Math.PI * ease(2010, 2240, time));
+    show(pointer, ease(980, 1360, time));
+    // A shared wipe replaces the cutaway without crossfading two hearts.
+    const swap = ease(2160, 2580, time);
+    original.style.clipPath = swap === 0 ? 'none' : `inset(0 0 0 ${100 * swap}%)`;
+    wipe(exterior, swap);
     pointer.style.transform =
       'translate3d(' +
       -381 * (1 - move) +
@@ -271,13 +329,15 @@ export function makeReview(world) {
     good = pick('positive'),
     bad = pick('negative'),
     paper = pick('enlarged'),
+    heading = pick('topline'),
+    reading = pick('reading'),
     citation = pick('reference'),
-    file = pick('sourcefile'),
     excerpt = pick('excerpt'),
     cursor = pick('hand'),
     yes = pick('yes'),
     no = pick('no'),
     gap = pick('missing');
+  world.insertBefore(paper, report);
   const small = Array.from(world.querySelectorAll('.compact')),
     big = Array.from(world.querySelectorAll('.expandedtext')),
     marks = Array.from(world.querySelectorAll('.swipe'));
@@ -303,16 +363,15 @@ export function makeReview(world) {
     el.style.width = w + 'px';
     el.style.height = h + 'px';
   };
-  return (d, l) => {
-    const turn = ease(0.01, 0.44, l),
+  return (d, time) => {
+    const turn = glide(0, 780, time),
       r = d * (1 - turn),
-      sheet = ease(0.09, 0.4, l),
-      away = ease(0.06, 0.3, l),
-      focus = ease(0.16, 0.62, l),
-      swap = ease(0.25, 0.4, l),
-      reveal = ease(0.43, 0.79, l);
-    const D = (a, b) => mix(a, b, d),
-      F = (a, b) => mix(a, b, focus);
+      sheet = glide(160, 845, time),
+      away = ease(120, 510, time),
+      focus = ease(270, 960, time),
+      second = ease(430, 1150, time),
+      revealSource = glide(1140, 1810, time);
+    const D = (a, b) => mix(a, b, d);
     pose(
       report,
       mix(D(479.5, 479.5), 583, turn),
@@ -325,8 +384,8 @@ export function makeReview(world) {
     fade(report, 1 - away);
     pose(
       claim,
-      mix(D(494.5, 470), 590, turn),
-      mix(D(637.3, 640), 510, turn),
+      mix(D(494.5, 470), 583, turn),
+      mix(D(637.3, 640), 660, turn),
       182 * r,
       r,
       D(-4.5, -11) * (1 - turn),
@@ -334,14 +393,16 @@ export function makeReview(world) {
     );
     claim.style.boxShadow =
       'inset 0 0 0 1.6px #c8d6ea,0 ' + 22 * d + 'px ' + 46 * d + 'px -5px rgba(20,77,66,' + 0.22 * d + ')';
-    fade(claim, 1 - away);
+    fade(claim, 1 - ease(0, 330, time));
+    reveal(heading, ease(505, 775, time));
+    reveal(reading, ease(720, 1040, time));
     pose(paper, 720, 450 + 24 * (1 - sheet), 0, 0, 0, 0.91 + 0.09 * sheet);
     fade(paper, sheet);
     const tilt = r * (1 - focus),
       rot = -11 * tilt;
     for (let i = 0; i < 2; i++) {
       const n = i ? bad : good;
-      const step = i ? ease(0.2, 0.665, l) : focus,
+      const step = i ? second : focus,
         K = (a, b) => mix(a, b, step);
       const wide = K(516, 569),
         height = i ? K(252, 187) : K(338, 174);
@@ -363,12 +424,13 @@ export function makeReview(world) {
         ')';
       const label = i ? no : yes;
       label.style.transform = pos(K(30, 21), K(28, 18)) + ' scale(' + K(1, i ? 186 / 216 : 145 / 174) + ')';
-      fade(small[i], 1 - ease(0.13, 0.32, l));
-      fade(big[i], ease(0.47, 0.64, l));
+      // Retire the compact line breaks before the expanded copy appears.
+      fade(small[i], 1 - ease(110 + i * 140, 435 + i * 140, time));
+      reveal(big[i], ease(560 + i * 200, 935 + i * 200, time), 8);
     }
-    gap.style.transform = pos(F(32, 22), F(197, 131));
-    fade(gap, 1 - 4 * swap * (1 - swap));
-    const pull = ease(0.04, 0.455, l);
+    gap.style.transform = pos(mix(32, 22, second), mix(197, 131, second));
+    fade(gap, 1 - ease(180, 510, time) + ease(1670, 2110, time));
+    const pull = ease(250, 1010, time);
     const scale = D(1, 491 / 516);
     const base =
       pos(D(1121, 1056.5), D(302, 287.8), 119 * tilt) +
@@ -385,25 +447,26 @@ export function makeReview(world) {
       base +
       ' ' +
       pos(
-        mix(-232, 804 - D(1121, 1056.5), pull) - 23 * reveal,
-        mix(55, 343 - D(302, 287.8), pull) - 23 * reveal,
+        mix(-232, 804 - D(1121, 1056.5), pull) - 23 * revealSource,
+        mix(55, 373 - D(302, 287.8), pull) - 53 * revealSource,
         0.5,
       );
-    dim(citation, 464 + 83 * pull + 46 * reveal, 90 + 259 * reveal);
+    // Detach the file first, then lift it and unfold the matching passage.
+    dim(citation, 464 + 83 * pull + 46 * revealSource, 90 + 259 * revealSource);
     citation.style.boxShadow = '0 20px 46px -4px rgba(14,72,51,' + 0.215 * pull + ')';
-    citation.style.padding = 23 * reveal + 'px';
-    fade(excerpt, ease(0.65, 0.815, l));
-    const travel = ease(0.29, 0.59, l),
-      press = Math.sin(Math.PI * ease(0.52, 0.69, l));
-    fade(cursor, ease(0.28, 0.44, l));
+    citation.style.padding = 23 * revealSource + 'px';
+    reveal(excerpt, ease(1430, 1860, time));
+    const travel = ease(660, 1190, time),
+      press = Math.sin(Math.PI * ease(1080, 1350, time));
+    fade(cursor, ease(620, 930, time));
     cursor.style.transform =
       pos(mix(809, 607, travel), mix(576, 480, travel) - 41 * Math.sin(Math.PI * travel)) +
       ' scale(' +
       (1 - 0.15 * press) +
       ')';
     marks.forEach((n, i) => {
-      const from = [0.53, 0.625, 0.738, 0.843, 0.946][i];
-      n.style.setProperty('--progress', 100 * ease(from, Math.min(1, from + 0.11), l) + '%');
+      const from = [855, 1020, 1810, 1970, 2130][i];
+      n.style.setProperty('--progress', 100 * ease(from, from + 410, time) + '%');
     });
   };
 }
@@ -412,6 +475,11 @@ export function makeHealth(world) {
   const find = (s) => world.querySelector('.hc-' + s);
   const pick = find('pick'),
     draft = find('draft'),
+    long = find('long'),
+    title = find('title'),
+    pickHeader = find('head'),
+    grid = find('grid'),
+    label = find('label'),
     action = find('run'),
     editor = find('edit'),
     editContent = find('edit-content'),
@@ -420,6 +488,7 @@ export function makeHealth(world) {
     arrowhead = drawer.querySelector('.hc-chevron');
   const results = [...world.querySelectorAll('.hc-result')],
     rows = [...drawer.querySelectorAll('.hc-line')],
+    scores = rows.map((row) => row.querySelector('b')),
     paras = [...world.querySelectorAll('.hc-par')];
 
   const pos = (x, y, z = 0) => 'translate3d(' + x + 'px,' + y + 'px,' + z + 'px)';
@@ -446,16 +515,15 @@ export function makeHealth(world) {
   const left = [1067.5, 1074.5, 1055],
     top = [193, 418.5, 647.5],
     scale = [493 / 562, 491 / 562, 536 / 562];
-  return (depth, look) => {
+  return (depth, time) => {
     const d = depth,
-      l = look,
-      turn = ease(0.04, 0.58, l),
+      turn = glide(0, 840, time),
       D = (a, b) => mix(a, b, d),
       L = (a, b) => mix(a, b, turn);
     const fall = d * (1 - turn),
-      hide = ease(0.047, 0.35, l),
-      settle = ease(0.22, 0.69, l),
-      fadeOld = 1 - ease(0.14, 0.39, l);
+      hide = ease(0, 610, time),
+      settle = ease(460, 1100, time),
+      fadeOld = 1 - ease(80, 450, time);
 
     const panelDepth = d * fadeOld;
     const w = D(707, 658),
@@ -463,19 +531,23 @@ export function makeHealth(world) {
     pick.style.height = (h * 748) / w + 'px';
     place(
       pick,
-      D(439.5, 390) - 138 * hide,
-      D(448, 401.5) + 29 * hide,
+      D(439.5, 390) - 55 * hide,
+      D(448, 401.5) + 24 * hide,
       28 * panelDepth,
       panelDepth,
       D(-4.5, -11) * (1 - hide),
       (w / 748) * (1 - 0.12 * hide),
     );
-    show(pick, 1 - hide);
+    // Clear the foreground type before revealing the document behind it.
+    show(grid, 1 - ease(90, 400, time));
+    show(label, 1 - ease(85, 380, time));
+    show(pickHeader, 1 - ease(130, 440, time));
+    show(pick, 1 - ease(395, 625, time));
     const tilt = ease(0.025, 1, d),
       pulse = Math.sin(Math.PI * ease(0.03, 0.53, d));
     place(
       action,
-      mix(462.8, 438, tilt) - 97 * hide,
+      mix(462.8, 438, tilt) - 55 * hide,
       mix(738.5, 704.5, tilt) + 34 * hide,
       163 * tilt * (1 - hide),
       tilt * (1 - hide),
@@ -484,16 +556,16 @@ export function makeHealth(world) {
     );
     action.style.boxShadow =
       '0 ' + (4 + 19 * tilt) + 'px ' + (9 + 30 * tilt) + 'px rgba(25,63,154,' + (0.13 + 0.1 * tilt) + ')';
-    show(action, 1 - hide);
+    show(action, 1 - ease(0, 310, time));
     place(draft, L(505, 416), L(443, 450), -165 * fall, fall, -11 * fall, L(744 / 648, 1), L(638 / 712, 1));
-    show(draft, Math.max(ease(0.007, 0.51, d), ease(0.035, 0.35, l)));
+    show(draft, Math.max(ease(0.007, 0.51, d), ease(100, 620, time)));
     draft.style.borderRadius = '22px ' + 22 * (1 - settle) + 'px ' + 22 * (1 - settle) + 'px 22px';
-    show(find('long'), 0.67 * fadeOld);
-    show(find('title'), 0.6 + 0.4 * settle);
-    paras.forEach((p, i) => show(p, ease(0.25 + 0.04 * i, 0.48 + 0.04 * i, l)));
+    show(long, 0.67 * fadeOld);
+    show(title, 0.6 + 0.4 * settle);
+    paras.forEach((p, i) => reveal(p, ease(465 + i * 110, 840 + i * 110, time), 9));
     for (let i = 0; i < 3; i++) {
       const a = ease(0.015 * i, 0.87 + i * 0.065, d);
-      const exit = ease(0.018 + 0.046 * i, 0.29 + 0.05 * i, l),
+      const exit = ease(105 * i, 445 + 105 * i, time),
         angle = a * (1 - exit);
       const x = mix(1095, left[i], a),
         y = mix(211 + i * 237, top[i], a);
@@ -516,10 +588,9 @@ export function makeHealth(world) {
           (0.16 + 0.15 * angle) +
           ')';
     }
-    const panel = ease(0.125, 0.425, l),
-      showHeader = ease(0.25, 0.43, l);
-    const travel = ease(0.43, 0.93, l),
-      open = 1 - (1 - travel) ** 1.58;
+    const panel = ease(660, 1110, time),
+      showHeader = glide(840, 1270, time);
+    const open = ease(1200, 1830, time);
     place(editor, 1044 + 53 * (1 - panel), 450, 0, 0, 0, 1);
     show(editor, panel);
     editContent.style.opacity = 0.83 - 0.31 * open;
@@ -530,17 +601,17 @@ export function makeHealth(world) {
     drawer.style.transform = pos(leftEdge, topEdge + 12 * (1 - showHeader)) + ' scale(' + size + ')';
     drawer.style.height = height + 'px';
     show(drawer, showHeader);
-    arrowhead.style.transform = 'rotate(' + 180 * (1 - ease(0.41, 0.71, l)) + 'deg)';
+    arrowhead.style.transform = 'rotate(' + 180 * (1 - ease(1200, 1610, time)) + 'deg)';
     rows.forEach((row, i) => {
-      const enter = ease(0.505 + i * 0.082, 0.706 + i * 0.094, l);
-      row.style.transform = pos(0, 14 * (1 - enter));
-      show(row, enter);
+      const start = 1505 + i * 170;
+      reveal(row, glide(start, start + 410, time));
+      reveal(scores[i], ease(start + 115, start + 515, time), 6);
     });
-    const move = ease(0.16, 0.44, l),
-      press = Math.sin(Math.PI * ease(0.365, 0.512, l));
+    const move = ease(720, 1190, time),
+      press = Math.sin(Math.PI * ease(1100, 1330, time));
     const cx = mix(1098, leftEdge + 650 * size, move) + 48 * Math.sin(Math.PI * move);
     const cy = mix(600, topEdge + 49 * size, move) - 19 * Math.sin(Math.PI * move);
     cursor.style.transform = pos(cx, cy) + ' scale(' + (0.742 - 0.105 * press) + ')';
-    show(cursor, ease(0.175, 0.35, l));
+    show(cursor, ease(735, 1020, time));
   };
 }
