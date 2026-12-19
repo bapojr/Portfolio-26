@@ -48,6 +48,26 @@ export const projects = [
     published: false,
   },
   {
+    id: 'cyborg',
+    title: 'Cyborg',
+    category: 'Healthcare · Preventive Health',
+    description: 'Designed a preventive healthcare platform for India that helps people understand their lab results, track everyday habits and follow a personalised care plan.',
+    tags: ['Healthcare', 'Mobile App', 'Data Visualisation'],
+    preview: 'Explore glucose after breakfast and the meal response score',
+    artwork: () => import('./cyborg.js'),
+    duration: 3080,
+    stack: {
+      workspace: { name: 'Cyborg home', layers: ['.cy-workspace'], bounds: [720, 450, 1440, 900, 0], opacity: .26 },
+      parts: [
+        { name: 'Timeline', layers: ['.cy-dashboard'], bounds: [398, 450, 635, 706.197, -4], expandedWidth: 608 },
+        { name: 'Age & biomarkers', layers: ['.cy-age', '.cy-bio'], bounds: [1063, 312.74, 607, 438.48, 0], shift: 34 },
+        { name: 'Glucose', layers: ['.cy-glucose'], bounds: [1063, 683, 607, 244.79, 0], shift: 5 },
+      ],
+    },
+    href: null,
+    published: false,
+  },
+  {
     id: 'evidence-review',
     stack: {
       workspace: { name: 'Review', layers: ['.enlarged'], bounds: [602, 361, 1204, 722, 0], opacity: .45 },
@@ -79,6 +99,7 @@ export const projects = [
       ],
     },
     title: 'Health Checks',
+    navTitle: 'Document Health Checks',
     category: 'Product Strategy · Growth Design',
     description: 'Turned a quick experiment into a unified document review experience, helping researchers discover relevant checks and creating Paperpal’s highest-converting feature.',
     tags: ['Product Strategy', 'Growth Design', 'Product Discovery'],

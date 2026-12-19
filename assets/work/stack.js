@@ -144,6 +144,9 @@ function paintHybrid(stack, t) {
     );
     // Crop the long manuscript as it lifts. All other cards retain their aspect ratios.
     if (k === 0) {
+      // Fit portrait dashboards on the same plane without cropping their controls.
+      w += alignment * (mix(from.expandedWidth, to.expandedWidth, r) - targets[k][2]);
+      group.style.setProperty('--separation', alignment);
       const start = mix(from.bounds[3], from.expandedHeight, alignment);
       const end = mix(to.bounds[3], to.expandedHeight, alignment);
       h = mix(start, end, r);
@@ -175,7 +178,8 @@ export function createStack(stage) {
         const part = capture(world, spec);
         part.shift = spec.shift ?? 0;
         part.cropped = spec.cropHeight != null;
-        part.expandedHeight = spec.cropHeight ?? targets[i][2] * spec.bounds[3] / spec.bounds[2];
+        part.expandedWidth = spec.expandedWidth ?? targets[i][2];
+        part.expandedHeight = spec.cropHeight ?? part.expandedWidth * spec.bounds[3] / spec.bounds[2];
         return part;
       });
       art[index] = { workspace, parts, background: getComputedStyle(button).backgroundImage };

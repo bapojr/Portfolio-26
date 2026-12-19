@@ -244,23 +244,31 @@ a.work-action:hover {
     padding: 12px 20px;
     margin-top: 22px;
   }
-}
-@media (max-width: 740px) {
   .work-bar {
     display: block;
     padding-block: 8px;
   }
   .work-bar nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 6px;
+    justify-content: space-between;
     margin-top: 5px;
   }
   .work-bar a {
     min-height: 40px;
+  }
+}
+@media (max-width: 740px) {
+  .work-bar nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 6px;
+  }
+  .work-bar a {
     justify-content: start;
     padding-inline: 8px;
     font-size: 11px;
+  }
+  .work-bar a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .work-intro {
     display: block;
@@ -304,6 +312,8 @@ a.work-action:hover {
   height: calc(100vh + var(--travel));
 }
 [data-pinned] .work-viewport {
+  /* The masked phone extends beyond its frame during the tilted reveal. */
+  overflow-x: clip;
   position: sticky;
   top: 0;
   height: 100vh;

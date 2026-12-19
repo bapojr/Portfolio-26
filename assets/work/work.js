@@ -8,7 +8,7 @@ function present(root, project, index, reduced, register) {
   const { id, title, category, description, tags, chapters, href, published } = project;
   const link = document.createElement('a');
   link.href = '#' + id;
-  link.textContent = number(index + 1) + ' ' + title;
+  link.textContent = number(index + 1) + ' ' + (project.navTitle ?? title);
   root.querySelector('nav').append(link);
 
   const article = document.createElement('article');

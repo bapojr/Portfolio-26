@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="613.11" height="210.851" viewBox="0 0 613.11 210.851" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Glucose curve" d="M612.718 145.162C612.718 145.162 579.624 153.359 557.962 154.97C542.349 156.13 533.528 154.97 517.873 154.97C504.89 154.97 495.765 161.663 484.628 154.97C480.731 152.628 478.081 140.389 469.961 135.355C466.111 132.968 453.561 134.498 442.839 131.722C428.725 128.068 422.373 100.278 400.538 93.1816C377.1 85.5648 342.848 82.3931 342.848 82.3931C342.848 82.3931 292.078 66.2228 246.047 51.0086C231.282 46.1286 198.73 -2.87959 178.579 1.96597C158.582 6.77474 140.351 9.94676 133.601 29.4304C113.27 88.1176 112.07 179.998 93.5175 207.93C89.6654 213.729 63.2051 198.127 63.2051 198.127H0" stroke-width="3.25775" stroke="url(#paint0_linear_0_96)"/>
+<defs>
+<linearGradient id="paint0_linear_0_96" x1="6.00818e-06" y1="209.222" x2="587.357" y2="73.4006" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F55E34" stop-opacity="0.1"/>
+<stop offset="0.209157" stop-color="#F55E34" stop-opacity="0.4"/>
+<stop offset="0.295062" stop-color="#F55E34"/>
+<stop offset="0.431388" stop-color="#F55E34"/>
+<stop offset="0.724988" stop-color="#F55E34" stop-opacity="0.4"/>
+<stop offset="1" stop-color="#F55E34" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

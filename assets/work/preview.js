@@ -83,7 +83,7 @@ export function createPreview(button, project, reduced, register) {
     const artwork = await project.artwork();
     button.innerHTML = artwork.default;
     world = button.firstElementChild;
-    paint = mountArtwork(world, project.painter);
+    paint = mountArtwork(world, project.painter ?? artwork.painter);
     resize();
     paint(0, 0);
     register(world);

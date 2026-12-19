@@ -7,7 +7,7 @@ export const RETURN_MS = 1150;
 
 // Each layer owns its return window in the same millisecond scale. Use
 // the existing forward curves unchanged, then regroup layers on return.
-function cues(time, returning) {
+export function cues(time, returning) {
   return (start, end, leave, settle, forward = ease) =>
     returning == null ? forward(start, end, time) : 1 - ease(leave, settle, returning);
 }
