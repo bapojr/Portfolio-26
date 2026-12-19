@@ -327,20 +327,159 @@ a.work-action:hover {
   visibility: hidden;
   transition: visibility 0s 150ms;
 }
-[data-pinned] .work-project > * {
+[data-pinned] .work-project :is(.work-copy, .work-action, figcaption) {
   transition: opacity 210ms ease-out 95ms, transform 280ms ease-out 75ms;
 }
-[data-pinned] .work-project[inert] > * {
+[data-pinned] .work-project[inert] :is(.work-copy, .work-action, figcaption) {
   opacity: 0;
   transform: translateY(4px);
   transition: opacity 140ms ease-in, transform 150ms ease-in;
 }
-[data-pinned] .work-project[inert] .work-figure {
-  transform: translateX(10px);
+[data-pinned] .work-project[inert] .work-preview {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html:has(.work-project:target, .work-stop:target, #selected-work:target) {
     scroll-behavior: smooth;
   }
+}
+
+/* The scroll artwork is a single non-interactive overlay. The original
+   buttons stay in the hit-testing and accessibility trees throughout. */
+.work-stage {
+  position: relative;
+}
+[data-transforming] .work-preview {
+  opacity: 0;
+}
+[data-transforming] .work-preview[data-handoff] {
+  opacity: 1;
+  z-index: 1;
+}
+.stack-scene {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  isolation: isolate;
+  --edge: #285bff;
+}
+.stack-base, .stack-fill, .stack-crop, .stack-editor, .stack-layout, .stack-components,
+.stack-columns, .stack-window, .stack-mask, .stack-editor .stack-part {
+  position: absolute;
+  inset: 0;
+}
+.stack-base, .stack-crop, .stack-fill {
+  border-radius: 24px;
+}
+.stack-base {
+  box-shadow: 0 30px 68px -30px #24375845, 0 7px 18px -6px #1f274711;
+}
+.stack-columns {
+  display: grid;
+}
+.stack-part {
+  position: absolute;
+  left: 0;
+  top: 0;
+  backface-visibility: hidden;
+}
+.stack-part, .stack-window {
+  border-radius: 21px;
+}
+.stack-window {
+  overflow: hidden;
+  background: white;
+}
+.stack-editor .stack-part {
+  box-shadow: 0 20px 48px -8px #23304d28;
+}
+.stack-editor .world > div,
+.stack-editor .ev :is(.topline, .reading) {
+  opacity: 1 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.stack-editor .hc > .hc-edit {
+  left: 648px;
+}
+/* Keep the native card shadows until the planes separate. */
+.stack-components .stack-window {
+  overflow: visible;
+  background: none;
+}
+.stack-components .stack-mask {
+  border-radius: inherit;
+}
+.stack-frame {
+  position: absolute;
+  inset: 0;
+  border: 2.6px solid var(--edge);
+}
+.stack-components > .stack-frame {
+  border-color: #436effb8;
+}
+.stack-components .stack-part > .stack-frame, .stack-scene > .stack-frame {
+  inset: -6px;
+}
+.stack-frame i {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  background: white;
+  border: 2.5px solid var(--edge);
+  left: -8px;
+  top: -8px;
+}
+.stack-frame i:nth-child(2), .stack-frame i:nth-child(3) {
+  left: auto;
+  right: -8px;
+}
+.stack-frame i:nth-child(3), .stack-frame i:nth-child(4) {
+  top: auto;
+  bottom: -8px;
+}
+.stack-frame span:not(:empty) {
+  position: absolute;
+  left: -3px;
+  bottom: -62px;
+  border-radius: 0 0 6px 6px;
+  padding: 0 14px;
+  white-space: nowrap;
+  font: 30px/59px var(--font-mono);
+  color: white;
+  background: var(--edge);
+}
+.stack-components .stack-part .stack-frame span {
+  font-size: 28px;
+  line-height: 51px;
+  top: -54px;
+  bottom: auto;
+  border-radius: 6px 6px 0 0;
+}
+.stack-blade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  transform: translateX(-50%);
+  background: #2056ff;
+  box-shadow: 0 0 14px #285bffab, 0 0 0 1px #ffffffc4;
+}
+.stack-blade::before, .stack-blade::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  background: white;
+  border: 3px solid #3265ff;
+}
+.stack-blade::after {
+  top: 100%;
 }

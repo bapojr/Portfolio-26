@@ -4,14 +4,14 @@ const HOLD = 1350;
 const REST = 400;
 
 // Scroll depth and product detail are independent inputs to each original painter.
-export function createPreview(button, project, reduced) {
-  const article = button.closest('article');
+export function createPreview(button, project, reduced, register) {
+  let locked = false;
   const returnAt = project.duration + HOLD;
   const end = returnAt + RETURN_MS;
   let paint, world, loading, exit;
   let repeat = false,
     suspended = false,
-    stale = false;
+    frozen = 0;
   let depth = 0,
     target = 0,
     position = 0;
@@ -58,8 +58,7 @@ export function createPreview(button, project, reduced) {
     }
 
     const after = pose();
-    if (stale || previousDepth !== depth || before !== after) {
-      stale = false;
+    if (previousDepth !== depth || before !== after) {
       paint(depth, Math.min(after, project.duration), after > returnAt ? after - returnAt : null);
     }
     last = now;
@@ -68,7 +67,7 @@ export function createPreview(button, project, reduced) {
   }
 
   function wake() {
-    if (paint && !frame && !suspended) frame = requestAnimationFrame(tick);
+    if (paint && !frame && !suspended && !locked) frame = requestAnimationFrame(tick);
   }
 
   function suspend(value) {
@@ -86,8 +85,10 @@ export function createPreview(button, project, reduced) {
     world = button.firstElementChild;
     paint = mountArtwork(world, project.painter);
     resize();
+    paint(0, 0);
+    register(world);
     depth = target;
-    paint(depth, 0);
+    if (depth) paint(depth, 0);
     // Pre-decode the hidden detail artwork while the resting pose is on screen.
     await Promise.allSettled([...world.querySelectorAll('img')].map((image) => image.decode()));
     wake();
@@ -118,37 +119,68 @@ export function createPreview(button, project, reduced) {
       }
       wake();
     },
-    progress(t) {
-      // Freeze the outgoing artwork during the existing project fade.
-      // Restore its scroll pose before it can be presented again.
-      if (article.inert && (position || exit)) {
+    // Freeze any visible hover pose. Scroll, rather than a timer, wipes it
+    // away over the first part of the lift. Never run two painters at once.
+    lock(value, distance) {
+      if (value && !locked) {
         cancelAnimationFrame(frame);
-        frame = last = position = 0;
+        frozen = pose();
+        button.setAttribute('aria-disabled', 'true');
         button.ariaPressed = 'false';
         repeat = false;
         exit = null;
-        stale = true;
+        frame = last = position = 0;
       }
-      if (stale && !article.inert) {
-        depth = target;
-        wake();
+      if (!value && locked) button.removeAttribute('aria-disabled');
+      locked = value;
+      if (frozen) {
+        const wipe = ease(0, .115, distance);
+        if (locked && wipe < 1) {
+          button.toggleAttribute('data-handoff', true);
+          button.style.clipPath = `inset(0 0 ${100 * wipe}% 0)`;
+        } else {
+          button.removeAttribute('data-handoff');
+          button.style.removeProperty('clip-path');
+          if (!locked && distance === 0) {
+            // The visitor reversed before finishing the handoff.
+            position = frozen;
+            this.inspect(false);
+          } else paint?.(0, 0);
+          frozen = 0;
+        }
       }
+    },
+    flatten() {
+      if (!depth && !target) return;
+      depth = target = 0;
+      paint?.(0, 0);
+    },
+    progress(t) {
+      // Independent document flow on narrow screens retains its original depth.
       const value = reduced.matches ? 0 : ease(0.012, 0.405, t) * (1 - ease(0.61, 0.99, t));
       if (value === target) return;
       target = value;
-      if (!stale || !article.inert) wake();
+      wake();
     },
   };
 }
 
 export function connectInteraction(previews, signal) {
-  let current, dismissed, hovering;
+  let current, dismissed, hovering, transforming = false;
+  let pointer, check, previous;
+  document.addEventListener('pointermove', (event) => {
+    pointer = event.pointerType === 'mouse' ? [event.clientX, event.clientY] : null;
+  }, { capture: true, signal });
+  document.addEventListener('pointerout', (event) => {
+    if (!event.relatedTarget) pointer = null;
+  }, { signal });
   function dismiss() {
     current?.inspect(false);
     current = null;
     hovering = false;
   }
   function open(preview, hover = false) {
+    if (transforming || preview.button.closest('[inert]')) return;
     dismiss();
     current = preview;
     hovering = hover;
@@ -180,6 +212,7 @@ export function connectInteraction(previews, signal) {
   signal.addEventListener(
     'abort',
     () => {
+      cancelAnimationFrame(check);
       visibility.disconnect();
       previews.forEach((preview) => preview.suspend(true));
     },
@@ -189,8 +222,7 @@ export function connectInteraction(previews, signal) {
   for (const preview of previews) {
     visibility.observe(preview.button);
     const { button } = preview;
-    // Only movement can start hover. Scrolling under a stationary mouse
-    // can fire pointerenter, and the first real move can have zero delta.
+    // Pointer movement and settling at a pinned stop share the same lock.
     button.addEventListener(
       'pointermove',
       (event) => {
@@ -229,8 +261,36 @@ export function connectInteraction(previews, signal) {
     },
     { capture: true, signal },
   );
-  return () => {
-    dismissed = null;
-    dismiss();
+  return {
+    dismiss() {
+      cancelAnimationFrame(check);
+      dismissed = null;
+      dismiss();
+    },
+    update(index, progress) {
+      cancelAnimationFrame(check);
+      const moving = progress > 0 && progress < 1;
+      const active = previews[index];
+      if (moving || transforming || previous !== active) {
+        current = dismissed = null;
+        hovering = false;
+        previews.forEach((preview, i) => {
+          // A large scroll jump can skip an entire transition in one frame.
+          if (!moving && !transforming && i !== index) preview.lock(true, 1);
+          preview.lock(moving, i === index ? Math.min(progress, 1 - progress) : 1);
+        });
+      }
+      previous = active;
+      transforming = moving;
+      if (moving || !active || current || !pointer || active === dismissed) return;
+
+      // Hit-test after the inert switch. Discard stale checks if a fast scroll
+      // passes through an assembled stop before the browser presents it.
+      const y = scrollY;
+      check = requestAnimationFrame(() => {
+        if (scrollY !== y || !pointer || document.hidden || current || dismissed === active) return;
+        if (document.elementFromPoint(...pointer) === active.button) open(active, true);
+      });
+    },
   };
 }

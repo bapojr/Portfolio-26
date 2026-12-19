@@ -1,9 +1,10 @@
+import { createStack } from './stack.js';
 import { projects } from './projects.js';
 import { connectInteraction, createPreview } from './preview.js';
 
 const number = (value) => String(value).padStart(2, '0');
 
-function present(root, project, index, reduced) {
+function present(root, project, index, reduced, register) {
   const { id, title, category, description, tags, chapters, href, published } = project;
   const link = document.createElement('a');
   link.href = '#' + id;
@@ -40,7 +41,7 @@ function present(root, project, index, reduced) {
       }
     `;
   root.querySelector('.work-stage').append(article);
-  const preview = createPreview(article.querySelector('button'), project, reduced);
+  const preview = createPreview(article.querySelector('button'), project, reduced, register);
   return { id, article, link, preview, stop };
 }
 
@@ -50,8 +51,13 @@ export function createWork(root) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const bar = root.querySelector('.work-bar');
   bar.querySelector('span').textContent = `[${number(projects.length)}]`;
-  const rows = projects.map((project, index) => present(root, project, index, reduced));
-  const dismiss = connectInteraction(
+  const stage = root.querySelector('.work-stage');
+  const stack = createStack(stage);
+  const rows = projects.map((project, index) => present(root, project, index, reduced, (world) => {
+    stack.register(index, rows[index].preview.button, world, project.stack);
+    if (pinned) update();
+  }));
+  const interaction = connectInteraction(
     rows.map((row) => row.preview),
     signal,
   );
@@ -66,7 +72,6 @@ export function createWork(root) {
     { rootMargin: '100% 0px' },
   );
 
-  const stage = root.querySelector('.work-stage');
   const viewport = root.querySelector('.work-viewport');
   const desktop = matchMedia('(min-width: 901px) and (min-height: 640px)');
   let pinned, start, step, active, frame;
@@ -84,12 +89,15 @@ export function createWork(root) {
   function update() {
     frame = 0;
     if (pinned) {
-      // Each stop opens on the assembled artwork. Leave room on both sides
-      // of the changeover for the outgoing layers to settle and the next to enter.
+      // Retain the existing anchor positions and travel. Each anchor has a
+      // settled interval on either side, including during reverse scrolling.
       const position = Math.max(0, (scrollY - start) / step);
-      const index = Math.min(rows.length - 1, Math.floor(position + .07));
+      const pair = Math.min(rows.length - 1, Math.floor(position));
+      const t = pair === rows.length - 1 ? 0 : Math.max(0, Math.min(1, (position - pair - .18) / .75));
+      const index = pair + Number(t >= .5);
+      interaction.update(index, t);
       select(index);
-      rows.forEach(({ preview }, i) => preview.progress((position - i - .05) / .8));
+      stack.show(pair, t);
       return;
     }
 
@@ -110,7 +118,9 @@ export function createWork(root) {
     const fits = candidate && stage.getBoundingClientRect().bottom - viewport.getBoundingClientRect().top <= height - 12;
     root.toggleAttribute('data-pinned', fits);
     if (pinned !== fits) {
-      dismiss();
+      interaction.dismiss();
+      interaction.update(undefined, 0);
+      stack.show(0, 0);
       pinned = fits;
       active = undefined;
       for (const { article, stop, id } of rows) {
@@ -141,7 +151,11 @@ export function createWork(root) {
         row.range = Math.max(1, Math.min(end, image.top + scrollY - anchor) - row.start);
       }
     }
-    rows.forEach(({ preview }) => preview.resize());
+    rows.forEach(({ preview }) => {
+      preview.resize();
+      if (pinned) preview.flatten();
+    });
+    if (pinned) stack.resize(rows[0].preview.button);
     update();
   }
 
@@ -153,13 +167,13 @@ export function createWork(root) {
   for (const { article, link, preview } of rows) {
     nearby.observe(article);
     link.addEventListener('click', () => {
-      dismiss();
+      interaction.dismiss();
       preview.load();
     }, { signal });
   }
   window.addEventListener('resize', measure, { signal });
   window.addEventListener('scroll', () => {
-    dismiss();
+    if (!pinned) interaction.dismiss();
     if (!frame) frame = requestAnimationFrame(update);
   }, { passive: true, signal });
   reduced.addEventListener('change', measure, { signal });
@@ -176,6 +190,6 @@ export function createWork(root) {
     layout.disconnect();
     nearby.disconnect();
     cancelAnimationFrame(frame);
-    dismiss();
+    interaction.dismiss();
   };
 }
