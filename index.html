@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="./assets/work/artwork.css">
     <link rel="stylesheet" href="./assets/work/work.css">
     <link rel="stylesheet" href="./assets/work/cyborg.css">
+    <link rel="stylesheet" href="./assets/playground/playground.css">
     <script type="module" src="./assets/main.js"></script>
   </head>
   <body>
@@ -68,6 +69,78 @@
           </div>
           <div class="work-stage"></div>
         </div>
+      </section>
+      <section id="playground" aria-labelledby="pg-title" aria-roledescription="carousel">
+        <svg xmlns="http://www.w3.org/2000/svg" style="position: absolute; width: 0; height: 0" aria-hidden="true">
+          <symbol id="pg-arrow" viewBox="0 0 24 24">
+            <path
+              d="M3 12h17m-7-7 7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </symbol>
+          <symbol id="pg-brand" viewBox="0 0 32 32">
+            <path fill="#325bff" d="M1 21 16 14 31 21 16 29Z" />
+            <path stroke="white" stroke-width="1.4" fill="#17181c" d="M0 16 16 8 32 16 16 24Z" />
+            <path stroke="white" stroke-width="1.4" fill="#17181c" d="M0 10 16 2 32 10 16 18Z" />
+          </symbol>
+        </svg>
+        <div class="intro">
+          <div class="line">
+            <span>
+              <b></b>
+              PROJECTS
+            </span>
+            <i></i>
+            <button id="pg-pause">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M7 4v12m6-12v12" stroke="currentColor" stroke-width="2.8" />
+                <path d="M5 3l11 7-11 7Z" fill="currentColor" />
+              </svg>
+              <span>Pause motion</span>
+            </button>
+            <div class="controls" role="group" aria-label="Browse projects">
+              <button class="back" aria-label="Previous project">
+                <svg><use href="#pg-arrow" /></svg>
+              </button>
+              <button class="next" aria-label="Next project">
+                <svg><use href="#pg-arrow" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="title">
+            <h2 id="pg-title">
+              Playground
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <g stroke="#305aff" stroke-width="7.3" fill="none" stroke-linecap="round">
+                  <path d="M31 5Q33 25 31 59M5 33Q24 30 59 32M12 13Q31 33 52 51M11 52Q34 28 52 11" />
+                </g>
+              </svg>
+            </h2>
+            <p>Freelance work, interactive prototypes and a few ideas I brought to life through code.</p>
+          </div>
+        </div>
+        <div
+          id="pg-rail"
+          tabindex="0"
+          role="group"
+          aria-label="Project previews. Use the left and right arrow keys to browse."
+        ></div>
+        <div class="foot">
+          <div class="track" aria-hidden="true"><i></i></div>
+          <span class="hint"></span>
+          <span aria-live="polite" id="pg-position"></span>
+        </div>
+        <dialog id="pg-stampDialog" aria-labelledby="pg-stampDialogTitle">
+          <div class="dbar">
+            <strong id="pg-stampDialogTitle">Portfolio 26’ / Stamp playground</strong>
+            <button class="close" aria-label="Close preview">×</button>
+          </div>
+          <div class="content"></div>
+        </dialog>
       </section>
     </main>
   </body>

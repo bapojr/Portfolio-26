@@ -5,7 +5,7 @@ export const navigation = {
   pages: [
     { label: 'Work', href: '#selected-work' },
     { label: 'About', href: null },
-    { label: 'Playground', href: null },
+    { label: 'Playground', href: '#playground' },
     { label: 'Doodle Wall', href: null },
   ],
   resume: { label: 'Resume', icon: 'document', href: null },

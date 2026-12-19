@@ -1,3 +1,4 @@
+import { createPlayground } from './playground/playground.js';
 import { createWork } from './work/work.js';
 import { createMarquee } from './marquee.js';
 import { createCanvas } from './canvas.js';
@@ -37,3 +38,4 @@ window.addEventListener('resize', canvas.updateMetadata);
 
 createMarquee(document.querySelector('.marquee'));
 createWork(document.querySelector('#selected-work'));
+createPlayground(document.querySelector('#playground'));
