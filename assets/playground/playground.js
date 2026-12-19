@@ -38,17 +38,13 @@ function makeCard(rail, project, phase) {
 export function createPlayground(root) {
   const find = (selector) => root.querySelector(selector);
   const rail = find('#pg-rail');
-  const pause = find('#pg-pause');
   const dialog = find('dialog');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const mouse = matchMedia('(hover: hover)');
   const cards = projects.map((project, i) => makeCard(rail, project, i));
   find('.line b').textContent = '[' + String(cards.length).padStart(2, '0') + ']';
 
-  let paused = reduced.matches,
-    active,
-    pinned,
-    moving = false;
+  let active, pinned, moving = false;
   let clock = 0,
     previous = 0,
     frame = 0;
@@ -57,14 +53,14 @@ export function createPlayground(root) {
     frame = 0;
     const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 1 / 60;
     previous = now;
-    if (!paused) clock += dt;
+    if (!reduced.matches) clock += dt;
     for (const item of cards) {
       if (!item.visible || !item.pieces) continue;
       const target = active === item ? 1 : 0;
-      item.p = paused ? target : target ? Math.min(1, item.p + dt / 0.74) : Math.max(0, item.p - dt / 0.6);
+      item.p = reduced.matches ? target : target ? Math.min(1, item.p + dt / 0.74) : Math.max(0, item.p - dt / 0.6);
       draw(item, clock);
     }
-    if (!paused) frame = requestAnimationFrame(tick);
+    if (!reduced.matches) frame = requestAnimationFrame(tick);
   }
 
   function refresh() {
@@ -75,16 +71,8 @@ export function createPlayground(root) {
       frame = requestAnimationFrame(tick);
     }
   }
-  function setMotion(value) {
-    paused = value;
-    root.classList.toggle('paused', paused);
-    pause.querySelector('span').textContent = paused ? 'Play motion' : 'Pause motion';
-    refresh();
-  }
-  pause.addEventListener('click', () => setMotion(!paused));
-  reduced.addEventListener('change', (event) => setMotion(event.matches));
+  reduced.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', refresh);
-  setMotion(paused);
 
   // Defer the 24 image layers until the rail approaches the viewport.
   const nearby = new IntersectionObserver(
@@ -132,7 +120,7 @@ export function createPlayground(root) {
   let openStamps;
   function showStamps(trigger) {
     activate(null);
-    openStamps ??= createStamps(dialog, () => paused, refresh);
+    openStamps ??= createStamps(dialog, () => reduced.matches, refresh);
     openStamps(trigger);
   }
   for (const item of cards) {
@@ -166,9 +154,7 @@ export function createPlayground(root) {
 
   const back = find('.back'),
     next = find('.next');
-  const indicator = find('.track i'),
-    position = find('#pg-position');
-  let stops, offsets, current, max, width, viewport, endMove;
+  let stops, current, max, endMove;
   function sync() {
     const x = Math.max(0, Math.min(rail.scrollLeft, max));
     current = stops.reduce((best, stop, i) => (Math.abs(stop - x) < Math.abs(stops[best] - x) ? i : best), 0);
@@ -177,33 +163,20 @@ export function createPlayground(root) {
     next.disabled = x >= max - 2;
     if (focused === next && next.disabled) back.focus({ preventScroll: true });
     if (focused === back && back.disabled) next.focus({ preventScroll: true });
-    indicator.style.left = (100 * x) / (viewport + max) + '%';
-    const seen = offsets.flatMap((left, i) =>
-      Math.min(x + viewport, left + width) - Math.max(x, left) > width * 0.58 ? [i + 1] : [],
-    );
-    // On a narrow screen a swipe can leave two half-visible cards.
-    if (!seen.length) seen.push(current + 1);
-    const range = seen.length > 1 ? seen[0] + '–' + seen.at(-1) : seen[0];
-    const label = range + ' / ' + cards.length;
-    if (position.textContent !== label) position.textContent = label;
   }
   function layout() {
-    viewport = rail.clientWidth;
-    width = cards[0].card.offsetWidth;
-    max = Math.max(0, rail.scrollWidth - viewport);
-    offsets = cards.map((item) => item.card.offsetLeft - rail.offsetLeft);
+    max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const offsets = cards.map((item) => item.card.offsetLeft - rail.offsetLeft);
     stops = [...new Set(offsets.map((left) => Math.min(max, left - offsets[0])))];
     const zoom = cards[0].art.clientWidth / 960;
     cards.forEach((item) => item.world.style.setProperty('--zoom', zoom));
-    indicator.style.width = (100 * viewport) / (max + viewport) + '%';
-    find('.hint').textContent = mouse.matches ? 'Hover to preview' : 'Tap to preview';
     sync();
   }
   function go(dir) {
     const index = Math.max(0, Math.min(current + dir, stops.length - 1));
     if (index === current) return;
     activate(null);
-    rail.scrollTo({ left: stops[index], behavior: paused ? 'instant' : 'smooth' });
+    rail.scrollTo({ left: stops[index], behavior: reduced.matches ? 'instant' : 'smooth' });
   }
   back.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(1));
@@ -238,6 +211,5 @@ export function createPlayground(root) {
   const size = new ResizeObserver(layout);
   size.observe(rail);
   size.observe(cards[0].art);
-  mouse.addEventListener('change', layout);
   layout();
 }

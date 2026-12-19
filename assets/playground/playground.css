@@ -80,44 +80,18 @@
   outline: 3px solid var(--blue);
   outline-offset: 5px;
 }
-#playground #pg-pause,
 #playground .line,
 #playground .controls,
 #playground .title,
-#playground .foot,
 #playground .dbar,
 #playground .action {
   display: flex;
   align-items: center;
 }
-#playground #pg-pause {
-  font: 14px var(--font-sans);
-  gap: 8px;
-  padding: 10px 15px;
-  border: 1px solid #dededb;
-  border-radius: 30px;
-  background: white;
-}
-#playground #pg-pause svg {
-  width: 16px;
-  height: 16px;
-}
-#playground #pg-pause:hover {
-  border-color: var(--ink);
-}
-#playground #pg-pause path + path,
-#playground.paused #pg-pause path:first-child {
-  display: none;
-}
-#playground.paused #pg-pause path + path {
-  display: block;
-}
-#playground .intro,
-#playground .foot {
+#playground .intro {
   margin: 0 var(--gutter);
 }
-#playground .line,
-#playground .foot {
+#playground .line {
   font:
     14px PGDMMono,
     monospace;
@@ -128,8 +102,7 @@
   color: var(--blue);
   font-weight: 400;
 }
-#playground .line i,
-#playground .track {
+#playground .line i {
   flex: 1;
   height: 1px;
   background: #d5d6d2;
@@ -195,7 +168,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--gap);
-  padding: clamp(21px, 2.5vw, 38px) var(--gutter) 22px;
+  padding: clamp(21px, 2.5vw, 38px) var(--gutter) 8px;
   scroll-padding-inline: var(--gutter);
   overflow-x: auto;
   scrollbar-width: none;
@@ -323,31 +296,6 @@
   color: var(--blue);
   border-color: currentColor;
 }
-#playground .foot {
-  margin-top: clamp(9px, 1.9vh, 31px);
-  font-size: 13px;
-}
-#playground .track {
-  height: 2px;
-  position: relative;
-}
-#playground .track i {
-  display: block;
-  position: absolute;
-  background: var(--ink);
-  height: 2px;
-  top: 0;
-  left: 0;
-}
-#playground .hint {
-  font-family: PGDMSans, sans-serif;
-  color: #595b58;
-  font-size: 14px;
-  letter-spacing: 0;
-}
-#playground #pg-position {
-  white-space: nowrap;
-}
 #playground dialog {
   border: 0;
   padding: 0;
@@ -418,11 +366,6 @@ body:has(#pg-stampDialog[open]) {
     --gap: 18px;
     --card: min(82.5vw, 464px);
   }
-  #playground #pg-pause {
-    padding: 7px 11px;
-    font-size: 13px;
-    gap: 5px;
-  }
   #playground .title {
     align-items: flex-start;
     gap: 14px;
@@ -461,15 +404,6 @@ body:has(#pg-stampDialog[open]) {
   #playground .action {
     font-size: 13px;
   }
-  #playground .hint {
-    font-size: 13px;
-  }
-  #playground .foot {
-    gap: 12px;
-  }
-  #playground #pg-rail {
-    padding-bottom: 19px;
-  }
   #playground .art {
     border-radius: 14px;
   }
@@ -497,8 +431,10 @@ body:has(#pg-stampDialog[open]) {
 #playground .pg-folio .art {
   background: #edf2fd;
 }
-#playground:not(.paused) .pg-world.in-view > * {
-  will-change: transform, opacity;
+@media (prefers-reduced-motion: no-preference) {
+  #playground .pg-world.in-view > * {
+    will-change: transform, opacity;
+  }
 }
 #playground .pg-world > * {
   position: absolute;
@@ -849,17 +785,5 @@ body:has(#pg-stampDialog[open]) {
   }
   #playground .action {
     min-height: 36px;
-  }
-}
-@media (max-width: 410px) {
-  #playground #pg-pause {
-    padding: 10px;
-  }
-  #playground #pg-pause span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }
