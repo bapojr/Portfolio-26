@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="./assets/toolbar.css">
     <link rel="stylesheet" href="./assets/canvas-selection.css">
     <link rel="stylesheet" href="./assets/hero.css">
+    <link rel="stylesheet" href="./assets/collaboration.css">
     <link rel="stylesheet" href="./assets/workspace-panels.css">
     <link rel="stylesheet" href="./assets/marquee.css">
     <link rel="stylesheet" href="./assets/work/artwork.css">
@@ -37,8 +38,13 @@
             <section class="canvas-frame" aria-labelledby="frame-label"></section>
             <section class="hero" aria-labelledby="hero-title">
               <div id="hero-name" class="hero__name canvas-layer" data-canvas-layer="hero-name" data-layer-label="Hero Name" data-layer-type="text" data-layer-parent="home">
-                <h1 id="hero-title" data-layer-text>Sushrut Baporikar<span class="hero__baseline" aria-hidden="true"></span></h1>
-                <p class="canvas-layer__label hero__designation">Product Designer</p>
+                <h1 id="hero-title" class="hero__heading" data-layer-text>Sushrut Baporikar</h1>
+              </div>
+              <div class="hero__role canvas-layer" data-canvas-layer="designation" data-layer-label="Product Designer" data-layer-type="text" data-layer-parent="home">
+                <p class="hero__designation" data-layer-text>Product Designer</p>
+              </div>
+              <div class="hero__portrait canvas-layer" data-canvas-layer="portrait" data-layer-label="Portrait" data-layer-type="image" data-layer-parent="home">
+                <img src="./assets/hero-portrait.svg" alt="Illustrated portrait placeholder" draggable="false">
               </div>
               <div id="hero-introduction" class="hero__introduction canvas-layer" data-canvas-layer="introduction" data-layer-label="Introduction" data-layer-type="text" data-layer-parent="home">
                 <p data-layer-text>I enjoy solving complex problems, exploring new possibilities, and designing and building thoughtful digital products that make people's lives easier.</p>

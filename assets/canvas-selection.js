@@ -3,7 +3,7 @@ const handlePositions = [
   [0, 0], [50, 0], [100, 0], [0, 50], [100, 50], [0, 100], [50, 100], [100, 100],
 ];
 
-function decorateLayer(element) {
+export function decorateLayer(element) {
   const { canvasLayer: id, layerLabel: label, layerType: type, layerParent: parent } = element.dataset;
   if (!element.querySelector('.canvas-layer__label')) {
     const labelElement = document.createElement('span');
@@ -33,7 +33,7 @@ function decorateLayer(element) {
   dimensions.className = 'canvas-layer__dimensions';
   overlay.append(dimensions);
   element.append(control, overlay);
-  return { id, label, type, parent, element, text: element.querySelector('[data-layer-text]'), control, dimensions, overlay };
+  return { id, label, type, parent, element, offset: { x: 0, y: 0 }, text: element.querySelector('[data-layer-text]'), control, dimensions, overlay };
 }
 
 export function createCanvasSelection(canvas, rulers, initialId) {
@@ -66,10 +66,12 @@ export function createCanvasSelection(canvas, rulers, initialId) {
       const active = id === selectedId && Boolean(selectedBounds);
       element.toggleAttribute('data-selected', active);
       element.toggleAttribute('data-hovered', !active && id === hoveredId && Boolean(hoveredBounds));
-      control.setAttribute('aria-pressed', active);
-      control.tabIndex = selecting ? 0 : -1;
-      dimensions.textContent = active
+      if (control.getAttribute('aria-pressed') !== String(active)) control.setAttribute('aria-pressed', active);
+      const tabIndex = selecting ? 0 : -1;
+      if (control.tabIndex !== tabIndex) control.tabIndex = tabIndex;
+      const size = active
         ? `${Math.round(selectedBounds.width)} × ${Math.round(selectedBounds.height)}` : '';
+      if (dimensions.textContent !== size) dimensions.textContent = size;
     }
     rulers.setSelectionBounds(selectedBounds);
     const state = {
@@ -119,7 +121,7 @@ export function createCanvasSelection(canvas, rulers, initialId) {
   surface.addEventListener('pointerover', event => updateCanvasHover(event, event.target));
   surface.addEventListener('pointerout', event => updateCanvasHover(event, event.relatedTarget));
   surface.addEventListener('click', event => {
-    if (tool !== 'select') return;
+    if (tool !== 'select' || event.target.closest('[data-editing]')) return;
     const control = event.target.closest('a, button, input, select, textarea, [data-canvas-control]');
     if (control && !control.matches('.canvas-layer__control')) return;
     select(layerAt(event.target), 'canvas');
@@ -139,5 +141,27 @@ export function createCanvasSelection(canvas, rulers, initialId) {
     return () => listeners.delete(listener);
   }
 
-  return { refresh, setTool, select, hover, layers: [...layers.values()], subscribe };
+  function register(layer) {
+    layers.set(layer.id, layer);
+    observer.observe(layer.overlay, { box: 'border-box' });
+    refresh();
+  }
+  function remove(layer) {
+    layers.delete(layer.id);
+    observer.unobserve(layer.overlay);
+    if (layer.id === hoveredId) hoveredId = null;
+    if (layer.id === selectedId) {
+      selectedId = selectionSource = null;
+      selectionRevision++;
+    }
+    refresh();
+  }
+  return {
+    refresh, setTool, select, hover, subscribe, register, remove,
+    get tool() { return tool; },
+    get source() { return selectionSource; },
+    get selected() { return layers.get(selectedId); },
+    get layers() { return [...layers.values()]; },
+    at(target) { return layers.get(layerAt(target)); },
+  };
 }

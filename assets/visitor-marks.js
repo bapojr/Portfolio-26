@@ -1,108 +1,183 @@
-import { stampGraphic, stampSize } from './stamps.js';
+import { stampGraphic, stampSize, stickers } from './stamps.js';
 import { svgElement } from './toolbar-icons.js';
+import { decorateLayer } from './canvas-selection.js';
 
-const strokeWidth = 2.25;
-const eraserRadius = 9;
-
-function nearSegment(point, start, end, radius) {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const lengthSquared = dx * dx + dy * dy;
-  const progress = lengthSquared
-    ? Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared))
-    : 0;
-  return Math.hypot(point.x - start.x - progress * dx, point.y - start.y - progress * dy) <= radius;
-}
-
-export function createVisitorMarks(surface) {
-  const layer = svgElement('svg', { class: 'visitor-marks', 'aria-hidden': 'true' });
+// One transaction per complete stroke, erasing gesture, placement or move.
+// Keep the original nodes so undo also restores their layer identities.
+export function createVisitorMarks(surface, selection, update) {
+  const layer = document.createElement('div');
+  layer.className = 'visitor-marks';
   surface.append(layer);
-  const strokes = new Map();
-  const stamps = new Map();
+  const objects = new Map();
+  const history = [],
+    future = [];
+  let serial = 0;
+  let removed = [];
 
-  function startStroke(color) {
+  function notify() {
+    update(history.length, future.length);
+  }
+  function record(undo, redo) {
+    history.push({ undo, redo });
+    if (history.length > 100) history.shift();
+    future.length = 0;
+    notify();
+  }
+  function travel(redo) {
+    const entry = (redo ? future : history).pop();
+    if (!entry) return;
+    if (redo) entry.redo();
+    else entry.undo();
+    (redo ? history : future).push(entry);
+    notify();
+  }
+  function add(item) {
+    const next = [...layer.children].find((node) => Number(node.dataset.order) > item.order);
+    layer.insertBefore(item.element, next ?? null);
+    objects.set(item.element, item);
+    selection.register(item);
+  }
+  function remove(item) {
+    item.element.remove();
+    objects.delete(item.element);
+    selection.remove(item);
+  }
+  function register(graphic, title, type, x, y, width, height) {
+    const el = document.createElement('div');
+    const order = ++serial;
+    el.className = 'canvas-layer visitor-object';
+    Object.assign(el.dataset, {
+      canvasLayer: 'visitor-' + order,
+      layerParent: 'home',
+      layerLabel: title + ' ' + order,
+      layerType: type,
+      order,
+    });
+    Object.assign(el.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });
+    if (type === 'stroke') el.dataset.ink = graphic.getAttribute('stroke');
+    const svg = svgElement('svg', { viewBox: [x, y, width, height].join(' '), 'aria-hidden': true });
+    svg.append(graphic);
+    el.append(svg);
+    const item = { ...decorateLayer(el), order, graphic, x, y };
+    add(item);
+    record(
+      () => remove(item),
+      () => add(item),
+    );
+    surface.dispatchEvent(new CustomEvent('artwork', { detail: type }));
+  }
+
+  function startStroke(color, width) {
+    const svg = svgElement('svg', { width: '100%', height: '100%', 'aria-hidden': true });
     const path = svgElement('path', {
       fill: 'none',
       stroke: color,
-      'stroke-width': strokeWidth,
+      'stroke-width': width,
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
       'data-mark': 'stroke',
     });
-    const stroke = { path, segments: [], commands: '', segment: null };
-    strokes.set(path, stroke);
-    layer.append(path);
-    return stroke;
+    svg.append(path);
+    layer.append(svg);
+    return { svg, path, commands: '', width };
   }
-
   function addPoint(stroke, point) {
-    if (!stroke.segment) {
-      stroke.segment = [point];
-      stroke.segments.push(stroke.segment);
-      // A tiny first segment renders a round dot for a click without movement.
-      stroke.commands += `M${point.x} ${point.y}h.01`;
-      return;
-    }
-    const previous = stroke.segment.at(-1);
-    if (point.x === previous.x && point.y === previous.y) return;
-    stroke.segment.push(point);
-    stroke.commands += `Q${previous.x} ${previous.y} ${(previous.x + point.x) / 2} ${(previous.y + point.y) / 2}`;
+    const last = stroke.last;
+    stroke.commands += last
+      ? `Q${last.x} ${last.y} ${(last.x + point.x) / 2} ${(last.y + point.y) / 2}`
+      : `M${point.x} ${point.y}h.01`;
+    stroke.last = point;
   }
-
   function drawStroke(stroke) {
-    const last = stroke.segment?.at(-1);
-    // The live endpoint stays under the pointer until the next sample smooths it.
-    stroke.path.setAttribute('d', stroke.commands + (last ? `L${last.x} ${last.y}` : ''));
+    const p = stroke.last;
+    stroke.path.setAttribute('d', stroke.commands + (p ? `L${p.x} ${p.y}` : ''));
   }
-
-  function breakStroke(stroke) {
-    const last = stroke.segment?.at(-1);
-    if (last) stroke.commands += `L${last.x} ${last.y}`;
-    stroke.segment = null;
+  function finishStroke(stroke, cancel) {
+    const { svg, path, width } = stroke;
+    const box = path.getBBox();
+    svg.remove();
+    if (!cancel)
+      register(
+        path,
+        'Drawing',
+        'stroke',
+        box.x - width,
+        box.y - width,
+        box.width + 2 * width,
+        box.height + 2 * width,
+      );
   }
-
-  function cancelStroke(stroke) {
-    strokes.delete(stroke.path);
-    stroke.path.remove();
-  }
-
   function placeStamp(name, point) {
     const size = name === 'pointer' ? 32 : stampSize;
-    const graphic = stampGraphic(name, {
-      width: size,
-      height: size,
-      x: point.x - size / 2,
-      y: point.y - size / 2,
-      'data-mark': 'stamp',
-    });
-    stamps.set(graphic, { ...point, size });
-    layer.append(graphic);
+    const x = point.x - size / 2,
+      y = point.y - size / 2;
+    const graphic = stampGraphic(name, { x, y, width: size, height: size, 'data-mark': 'stamp' });
+    register(
+      graphic,
+      stickers.find(([, id]) => id === name)?.[0] ?? 'Mouse Cursor',
+      'stamp',
+      x,
+      y,
+      size,
+      size,
+    );
   }
-
   function eraseAt(point) {
-    // Work front to back so a click only removes the topmost mark it hits.
-    for (let mark = layer.lastElementChild; mark; mark = mark.previousElementSibling) {
-      const stroke = strokes.get(mark);
-      if (stroke && stroke.segments.some(segment => segment.some((end, index) =>
-        nearSegment(point, segment[Math.max(0, index - 1)], end, eraserRadius + strokeWidth / 2)))) {
-        cancelStroke(stroke);
-        return;
+    for (let el = layer.lastElementChild; el; el = el.previousElementSibling) {
+      const item = objects.get(el);
+      if (!item) continue;
+      const x = point.x - item.offset.x,
+        y = point.y - item.offset.y;
+      if (
+        x < item.x - 9 ||
+        y < item.y - 9 ||
+        x > item.x + el.offsetWidth + 9 ||
+        y > item.y + el.offsetHeight + 9
+      )
+        continue;
+      if (item.type === 'stroke') {
+        const path = item.graphic;
+        const width = path.getAttribute('stroke-width');
+        path.setAttribute('stroke-width', Number(width) + 18);
+        const hit = path.isPointInStroke(new DOMPoint(x, y));
+        path.setAttribute('stroke-width', width);
+        if (!hit) continue;
       }
-      const stamp = stamps.get(mark);
-      if (stamp && Math.abs(stamp.x - point.x) <= stamp.size / 2 + eraserRadius
-        && Math.abs(stamp.y - point.y) <= stamp.size / 2 + eraserRadius) {
-        stamps.delete(mark);
-        mark.remove();
-        return;
-      }
+      removed.push(item);
+      remove(item);
+      return;
     }
   }
-
-  function clear() {
-    strokes.clear();
-    stamps.clear();
-    layer.replaceChildren();
+  function finishErase() {
+    if (!removed.length) return;
+    const group = removed;
+    removed = [];
+    record(
+      () => group.forEach(add),
+      () => group.forEach(remove),
+    );
   }
-
-  return { startStroke, addPoint, drawStroke, breakStroke, cancelStroke, placeStamp, eraseAt, clear };
+  function clear(reset = false) {
+    removed = [...objects.values()];
+    removed.forEach(remove);
+    if (!reset) return finishErase();
+    removed = [];
+    history.length = future.length = serial = 0;
+    notify();
+  }
+  return {
+    startStroke,
+    addPoint,
+    drawStroke,
+    breakStroke: (stroke) => {
+      stroke.last = null;
+    },
+    finishStroke,
+    placeStamp,
+    eraseAt,
+    finishErase,
+    clear,
+    record,
+    travel,
+  };
 }

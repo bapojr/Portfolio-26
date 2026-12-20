@@ -1,0 +1,106 @@
+.collaborator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 12;
+  pointer-events: none;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 170ms;
+}
+.collaborator--designer {
+  color: #d72870;
+}
+.collaborator--visitor {
+  z-index: 13;
+  transition: none;
+}
+.collaborator[data-visible] {
+  opacity: 1;
+}
+.collaborator span {
+  position: absolute;
+  width: max-content;
+  max-width: min(208px, 60vw);
+  border-radius: 3px 9px 9px;
+  padding: 5px 9px;
+  background: var(--accent);
+  color: white;
+  font: 600 13px/1.35 var(--font-brand);
+  box-shadow: 0 2px 5px #28154212;
+}
+.collaborator--designer span {
+  background: #c92367;
+}
+@media (any-pointer: fine) {
+  .workspace[data-pointer] :is(.canvas[data-canvas-tool='select'], .nav-action--sidebar, .tool-button) {
+    cursor: none;
+  }
+  .workspace[data-pointer] .tool-button:hover:not(:focus-visible) .tool-tooltip {
+    visibility: hidden;
+  }
+}
+.workspace[data-opening] :is(.hero__portrait, .hero__role, .hero__introduction) {
+  opacity: 0;
+}
+.workspace[data-opening] :is(.floating-navigation, .ruler, .toolbar-bar) {
+  animation: workspace-enter 370ms var(--ease-settle);
+}
+@keyframes workspace-enter {
+  from {
+    opacity: 0.1;
+    translate: 0 -6px;
+  }
+}
+.workspace[data-typing] [data-tool='select'] svg {
+  display: none;
+}
+.workspace[data-typing] [data-tool='select']::before {
+  content: 'T';
+  font:
+    600 20px Georgia,
+    serif;
+}
+.workspace[data-typing] .hero__heading {
+  min-height: 1.2em;
+}
+.workspace[data-typing] .hero__heading::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0.1em;
+  height: 1em;
+  width: 2px;
+  background: var(--accent);
+  animation: insertion 580ms steps(2) infinite;
+}
+.workspace[data-typing] .hero__name .canvas-layer__overlay {
+  inset: 0;
+  border-color: var(--selection);
+}
+@keyframes insertion {
+  65% {
+    opacity: 0.35;
+  }
+}
+.workspace [data-align] {
+  position: absolute;
+  background: var(--accent);
+  opacity: 0.48;
+  pointer-events: none;
+}
+.workspace [data-align='x'] {
+  width: 1px;
+  left: 50%;
+  inset-block: 0;
+}
+.workspace [data-align='y'] {
+  height: 1px;
+  top: 50%;
+  inset-inline: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collaborator {
+    transition: none;
+  }
+}

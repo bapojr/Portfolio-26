@@ -8,7 +8,10 @@ const tools = [
   ['marker', 'Marker'],
   ['stamp', 'Stamp'],
   ['eraser', 'Eraser'],
-  ['clear', 'Clear canvas'],
+  ['undo', 'Undo'],
+  ['redo', 'Redo'],
+  ['clear', 'Clear artwork'],
+  ['reset', 'Reset canvas'],
 ];
 const colors = [
   ['Black', '#161616'],
@@ -49,9 +52,13 @@ function createPalette(id, kind, label, options, renderChoice, choose) {
   return tray;
 }
 
-export function createToolbar(container, canvas, onToolChange) {
+export function createToolbar(container, canvas, selection) {
   const surface = canvas.querySelector('.canvas-surface');
-  const marks = createVisitorMarks(surface);
+  const marks = createVisitorMarks(surface, selection, (undo, redo) => {
+    buttons.get('undo').disabled = !undo;
+    buttons.get('redo').disabled = !redo;
+  });
+  let width = 2.25;
   let tool = 'select';
   let color = colors[0][1];
   let stamp = stamps[0][1];
@@ -60,6 +67,17 @@ export function createToolbar(container, canvas, onToolChange) {
   const markerPalette = createPalette('marker-colors', 'colors', 'Marker colors', colors,
     (button, value) => button.style.setProperty('--swatch', value),
     value => { color = value; });
+  const widths = [2.25,5,9].map(size => {
+    const b = labeledButton('palette-choice stroke-choice', 'Stroke width ' + size + ' px');
+    b.style.setProperty('--weight', size + 'px');
+    b.setAttribute('aria-pressed', size === width);
+    b.onclick = () => {
+      width = size;
+      widths.forEach(option => option.setAttribute('aria-pressed', option === b));
+    };
+    return b;
+  });
+  markerPalette.append(...widths);
   const stampPalette = createPalette('stamp-choices', 'stamps', 'Stamp choices', stamps,
     (button, value) => button.append(value === 'pointer' ? toolbarIcon(value) : sticker(value).cloneNode()),
     value => {
@@ -89,13 +107,21 @@ export function createToolbar(container, canvas, onToolChange) {
     button.append(toolbarIcon(id), tooltip);
     if (palettes[id]) button.setAttribute('aria-controls', palettes[id].id);
     button.addEventListener('click', () => {
-      if (id === 'clear') {
+      if (id === 'reset') {
+        setTool('select');
+        surface.dispatchEvent(new Event('reset-canvas'));
+        marks.clear(true);
+      } else if (id === 'undo' || id === 'redo') {
+        endInteraction(true);
+        marks.travel(id === 'redo');
+      } else if (id === 'clear') {
         endInteraction(true);
         marks.clear();
       } else {
         setTool(id);
       }
     });
+    button.disabled = id === 'undo' || id === 'redo';
     buttons.set(id, button);
     bar.append(button);
   }
@@ -113,7 +139,7 @@ export function createToolbar(container, canvas, onToolChange) {
     canvas.dataset.canvasTool = tool;
     if (tool === 'stamp') updateStampCursor();
     for (const [id, button] of buttons) {
-      if (id !== 'clear') button.setAttribute('aria-pressed', id === tool);
+      if (['select', 'hand', 'marker', 'stamp', 'eraser'].includes(id)) button.setAttribute('aria-pressed', id === tool);
       if (palettes[id]) {
         const open = id === tool;
         button.setAttribute('aria-expanded', open);
@@ -121,7 +147,7 @@ export function createToolbar(container, canvas, onToolChange) {
         palettes[id].inert = !open;
       }
     }
-    onToolChange?.(tool);
+    selection.setTool(tool);
   }
 
   function isCanvasPoint(x, y) {
@@ -145,7 +171,7 @@ export function createToolbar(container, canvas, onToolChange) {
     if (tool === 'hand') {
       canvas.setAttribute('data-grabbing', '');
     } else if (tool === 'marker') {
-      interaction.stroke = marks.startStroke(color);
+      interaction.stroke = marks.startStroke(color, width);
       marks.addPoint(interaction.stroke, start);
       marks.drawStroke(interaction.stroke);
     } else if (tool === 'eraser') {
@@ -209,7 +235,8 @@ export function createToolbar(container, canvas, onToolChange) {
     if (!interaction) return;
     const { pointerId, stroke } = interaction;
     interaction = null;
-    if (cancel && stroke) marks.cancelStroke(stroke);
+    if (stroke) marks.finishStroke(stroke, cancel);
+    if (tool === 'eraser') marks.finishErase();
     canvas.removeAttribute('data-grabbing');
     if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
   }
@@ -232,5 +259,14 @@ export function createToolbar(container, canvas, onToolChange) {
     if (restoreFocus) buttons.get('select').focus();
   });
 
-  return () => setTool('select');
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || interaction || surface.querySelector('[data-dragging]') || !(event.ctrlKey || event.metaKey)
+      || event.target.closest('input,textarea,[contenteditable]')
+      || canvas.getBoundingClientRect().bottom < innerHeight * .5) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    event.preventDefault();
+    marks.travel(key === 'y' || event.shiftKey);
+  });
+  return { select: () => setTool('select'), record: marks.record };
 }

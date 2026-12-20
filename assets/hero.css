@@ -1,5 +1,7 @@
 .canvas-surface {
   min-block-size: max(100%, var(--hero-scroll-extent, 0px));
+  isolation: isolate;
+  overflow: clip;
 }
 
 .hero {
@@ -16,7 +18,7 @@
   padding: 8px;
 }
 
-.hero__name h1 {
+.hero__heading {
   margin: 0;
   color: #121212;
   font-weight: var(--type-weight-bold);
@@ -57,3 +59,42 @@
   text-align: center;
   text-wrap: balance;
 }
+
+.hero--reference { visibility: hidden; pointer-events: none; }
+.hero[style] > .canvas-layer { position: absolute; }
+.hero__role { position: absolute; bottom: calc(100% + 5px); left: 0; }
+.hero__designation { margin: 0; white-space: nowrap; }
+.hero__portrait {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 70%;
+  height: min(14vh, 110px);
+  aspect-ratio: 29/37;
+  rotate: 6deg;
+}
+.hero__portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px #251e381f);
+}
+.hero__role .canvas-layer__layer-name, .hero__name .canvas-layer__layer-name { display: none; }
+.hero__heading, .hero__designation { min-width: .3em; }
+.hero__introduction p { overflow-wrap: anywhere; }
+.canvas-layer[data-altered] .canvas-layer__overlay { inset: 0; }
+.canvas-layer[data-editing]::before { pointer-events: none; }
+.canvas-layer[data-editing] [data-layer-text] {
+  outline: none;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  caret-color: var(--accent);
+  min-height: 1.2em;
+}
+.canvas-layer[data-editing] ::selection { background: #756aff42; }
+.canvas-layer[data-correcting] [data-layer-text] { background-color: #756aff42; }
+.canvas-layer[data-selected] { z-index: 2; touch-action: pinch-zoom; }
+.canvas-layer[data-editing] { touch-action: auto; }
+.canvas-layer[data-dragging] { z-index: 4; }
+.canvas { overflow-x: clip; }

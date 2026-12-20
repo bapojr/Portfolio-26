@@ -191,3 +191,21 @@
 @media (max-width: 340px) {
   .tool-button:last-child .tool-tooltip { inset-inline-start: 25%; }
 }
+
+.visitor-object { position:absolute; pointer-events:none; }
+.visitor-object > svg { width:100%; height:100%; display:block; }
+.canvas[data-canvas-tool='select'] .visitor-object::before { display:none; }
+.canvas[data-canvas-tool='select'] .visitor-object [data-mark='stroke'] { pointer-events:stroke; }
+.canvas[data-canvas-tool='select'] .visitor-object[data-layer-type='stamp'],
+.canvas[data-canvas-tool='select'] .visitor-object[data-selected] { pointer-events:auto; }
+[data-toolbar] { --toolbar-width:382px; }
+[data-toolbar] .tool-button:disabled { opacity:.34; cursor:default; }
+[data-toolbar] .stroke-choice { width:30px; height:32px; border-radius:8px; }
+.stroke-choice::before { content:''; background:currentColor; width:var(--weight); height:var(--weight); border-radius:50%; }
+.stroke-choice[aria-pressed=true] { color:var(--accent); background:var(--selection); }
+@media (max-width: 600px), (pointer:coarse) {
+  [data-toolbar] { --toolbar-width:426px; }
+  [data-toolbar] .tool-palette--colors { inset-inline-start:0; width:100%; gap:1px; }
+  [data-toolbar] .tool-divider { display:none; }
+  [data-toolbar] .tool-tooltip { display:none; }
+}

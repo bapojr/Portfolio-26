@@ -116,6 +116,7 @@ function createSidebar(config, canvas, selection) {
   const children = element('ul', 'panel-list panel-tree-children');
   function addRows(parent, list) {
     for (const layer of selection.layers.filter(candidate => candidate.parent === parent)) {
+      if (rows.has(layer.id)) continue;
       const row = button('panel-row panel-layer-row');
       row.dataset.layerRow = layer.id;
       row.append(icon(icons[layer.type] ? layer.type : 'frame'), element('span', 'panel-row-name', layer.label));
@@ -149,6 +150,17 @@ function createSidebar(config, canvas, selection) {
   }
 
   function update({ selected, hovered, tool }) {
+    const current = selection.layers;
+    if (rows.size !== current.length || current.some(layer => !rows.has(layer.id))) {
+      const ids = new Set(current.map(layer => layer.id));
+      for (const [id, row] of rows) {
+        if (!ids.has(id)) {
+          row.parentElement.remove();
+          rows.delete(id);
+        }
+      }
+      addRows('home', children);
+    }
     const device = canvas.element.querySelector('[data-frame-device]').textContent.trim();
     frameName.textContent = `${config.home.label} · ${device}`;
     for (const [id, row] of rows) {
@@ -165,7 +177,7 @@ function createSidebar(config, canvas, selection) {
 function createDesignPanel() {
   const panel = element('aside', 'workspace-panel workspace-design');
   panel.setAttribute('aria-label', 'Design properties');
-  panel.hidden = true;
+  panel.inert = true;
   const header = element('header', 'panel-header panel-design-header');
   const headings = element('div', 'panel-design-headings');
   headings.append(element('h2', '', 'Design'));
@@ -207,6 +219,11 @@ function createDesignPanel() {
     ['Horizontal position', 'X', 'x'], ['Vertical position', 'Y', 'y'],
     ['Width', 'W', 'width'], ['Height', 'H', 'height'],
   ].map(([label, badge, key]) => [key, field(geometryFields, label, badge, key)]);
+  const angle = field(geometryFields, 'Rotation', '∠', 'rotation');
+  const edit = button('panel-edit', 'Edit text');
+  let editTarget;
+  edit.addEventListener('click', () => editTarget.dispatchEvent(new CustomEvent('edit-layer', { bubbles: true })));
+  const leading = field(textFields, 'Line height', '↕', 'leading');
   const family = field(textFields, 'Typeface', 'Ff', 'font');
   const weight = field(textFields, 'Weight', '', 'weight');
   const size = field(textFields, 'Font size', 'Aa', 'size');
@@ -219,7 +236,7 @@ function createDesignPanel() {
   const rgb = element('span', '');
   colour.append(swatch, rgb);
 
-  geometry.append(name, geometryFields);
+  geometry.append(name, geometryFields, edit);
   text.append(textFields);
   fill.append(fillFields);
   panel.append(header, geometry, text, fill);
@@ -228,15 +245,20 @@ function createDesignPanel() {
     name.textContent = layer.label;
     for (const [key, value] of positions) value.textContent = Math.round(layer.bounds[key]);
     const style = getComputedStyle(layer.text ?? layer.element);
-    text.hidden = layer.type !== 'text';
+    const rotation = getComputedStyle(layer.element).rotate;
+    angle.textContent = rotation === 'none' ? '0°' : rotation.replace('deg', '°');
+    edit.hidden = text.hidden = !layer.text;
+    editTarget = layer.control;
+    leading.textContent = parseFloat(style.lineHeight).toFixed(1) + 'px';
     const fontSize = parseFloat(style.fontSize);
     family.textContent = style.fontFamily.split(',')[0].replace(/["']/g, '');
     weight.textContent = style.fontWeight;
     size.textContent = String(Math.round(fontSize * 10) / 10);
     const percentage = (parseFloat(style.letterSpacing) || 0) / fontSize * 100;
     tracking.textContent = Math.round(percentage * 10) / 10 + '%';
-    const color = layer.type === 'text' ? style.color : style.backgroundColor;
-    const channels = color.match(/[\d.]+/g) ?? [];
+    const color = layer.element.dataset.ink ?? style.color;
+    colour.parentElement.hidden = !layer.text && !layer.element.dataset.ink;
+    const channels = color.startsWith('#') ? [] : color.match(/[\d.]+/g) ?? [];
     swatch.style.backgroundColor = color;
     rgb.textContent = channels.length >= 3 ? `RGB(${channels.slice(0, 3).join(', ')})` : color;
     let effectiveOpacity = Number(channels[3] ?? 1);
@@ -266,7 +288,8 @@ export function createWorkspacePanels(workspace, canvas, navigation, board, sele
     sidebar.panel.toggleAttribute('data-open', showSidebar);
     sidebar.panel.inert = !showSidebar;
     sidebar.panel.setAttribute('aria-hidden', !showSidebar);
-    design.panel.hidden = !showDesign;
+    design.panel.toggleAttribute('data-open', showDesign);
+    design.panel.inert = !showDesign;
     if (showDesign) design.update(selected);
   }
 
@@ -291,6 +314,14 @@ export function createWorkspacePanels(workspace, canvas, navigation, board, sele
     else selectionState?.selected?.control.focus({ preventScroll: true });
   });
 
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) {
+      sidebarOpen = designWanted = false;
+      selection.hover(null, 'layers');
+      render();
+    }
+  });
+  observer.observe(workspace);
   workspace.append(sidebar.panel, design.panel);
   narrow.addEventListener('change', render);
   selection.subscribe(state => {
@@ -300,11 +331,11 @@ export function createWorkspacePanels(workspace, canvas, navigation, board, sele
     const focusDesign = changed && narrow.matches && Boolean(state.selected)
       && sidebar.panel.contains(document.activeElement);
     if (changed) {
-      designWanted = Boolean(state.selected) && state.selectionSource !== 'authored';
+      designWanted = Boolean(state.selected);
       if (designWanted) front = 'design';
     }
     sidebar.update(state);
     render();
-    if (focusDesign && !design.panel.hidden) design.close.focus({ preventScroll: true });
+    if (focusDesign && !design.panel.inert) design.close.focus({ preventScroll: true });
   });
 }

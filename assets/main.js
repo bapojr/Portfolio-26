@@ -1,3 +1,4 @@
+import { connectHero } from './hero-interactions.js';
 import { createAbout } from './about/about.js';
 import { createPlayground } from './playground/playground.js';
 import { createWork } from './work/work.js';
@@ -21,18 +22,21 @@ const rulers = createRulers(
 );
 
 const board = createNavigation(workspace.querySelector('[data-navigation]'), navigation);
-const selection = createCanvasSelection(canvas, rulers, 'hero-name');
+const selection = createCanvasSelection(canvas, rulers);
 const hero = createHero(canvas.element, selection.refresh);
-const selectHero = createToolbar(workspace.querySelector('[data-toolbar]'), canvas.element, selection.setTool);
+const toolbar = createToolbar(workspace.querySelector('[data-toolbar]'), canvas.element, selection);
 createWorkspacePanels(workspace, canvas, navigation, board, selection);
 
 function updateLayout() {
   canvas.updateMetadata();
   hero.layout();
+  fitLayers();
   rulers.refresh();
   selection.refresh();
 }
 
+hero.layout();
+const fitLayers = connectHero(workspace, selection, toolbar);
 const layout = new ResizeObserver(updateLayout);
 layout.observe(canvas.element);
 window.addEventListener('resize', canvas.updateMetadata);
@@ -40,4 +44,4 @@ window.addEventListener('resize', canvas.updateMetadata);
 createMarquee(document.querySelector('.marquee'));
 createWork(document.querySelector('#selected-work'));
 createPlayground(document.querySelector('#playground'));
-createAbout(document.querySelector('#about'), selectHero);
+createAbout(document.querySelector('#about'), toolbar.select);
