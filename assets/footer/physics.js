@@ -17,12 +17,13 @@ function limit(v, max) {
 }
 
 function walls(w, h) {
+  // Side walls continue above the visible field. The flight has no ceiling.
+  const extra = 3200;
   const wall = { isStatic: true, friction: 0.8 };
   return [
     Bodies.rectangle(w / 2, h + 80, w + 320, 160, wall),
-    Bodies.rectangle(w / 2, -80, w + 320, 160, wall),
-    Bodies.rectangle(-80, h / 2, 160, h, wall),
-    Bodies.rectangle(w + 80, h / 2, 160, h, wall),
+    Bodies.rectangle(-80, (h - extra) / 2, 160, h + extra, wall),
+    Bodies.rectangle(w + 80, (h - extra) / 2, 160, h + extra, wall),
   ];
 }
 
@@ -84,7 +85,7 @@ export function createPhysics(field, blocks, settled) {
         const margin = 0.66 * size;
         Body.setPosition(body, {
           x: clamp((body.position.x * scene.width) / old.width, margin, scene.width - margin),
-          y: clamp(scene.height - (old.height - body.position.y) * scale, margin, scene.height - size / 2),
+          y: Math.min(scene.height - (old.height - body.position.y) * scale, scene.height - size / 2),
         });
         Sleeping.set(body, false);
       }
@@ -128,13 +129,14 @@ export function createPhysics(field, blocks, settled) {
     // pulling a body through a wall. The walls handle ordinary contacts and bounce.
     for (const { body, size } of scene.shown) {
       if (body.isSleeping) continue;
-      if (body.speed > 22) Body.setVelocity(body, limit(body.velocity, 22));
+      const cap = body.velocity.y < 0 ? 26 : 22;
+      if (body.speed > cap) Body.setVelocity(body, limit(body.velocity, cap));
       const damping = interacted ? 0.966 : 0.87;
       Body.setAngularVelocity(body, clamp(body.angularVelocity * damping, -0.16, 0.16));
       const edge = size * 0.44;
       const { x, y } = body.position;
       const safeX = clamp(x, edge, scene.width - edge);
-      const safeY = clamp(y, edge, scene.height - edge);
+      const safeY = Math.min(y, scene.height - edge);
       if (x !== safeX || y !== safeY) Body.setPosition(body, { x: safeX, y: safeY });
     }
   }
@@ -162,7 +164,7 @@ export function createPhysics(field, blocks, settled) {
 
   function point(e) {
     const r = field.getBoundingClientRect();
-    return { x: clamp(e.clientX - r.left, 0, r.width), y: clamp(e.clientY - r.top, 0, r.height) };
+    return { x: clamp(e.clientX - r.left, 0, r.width), y: e.clientY - r.top };
   }
 
   function pick(e) {
@@ -219,10 +221,11 @@ export function createPhysics(field, blocks, settled) {
     node.removeAttribute('data-grabbed');
     if (node.hasPointerCapture(id)) node.releasePointerCapture(id);
     if (e?.type === 'pointerup' && e.timeStamp - time < 80) {
-      Body.setVelocity(
-        body,
-        limit(Vector.add(Vector.mult(body.velocity, 0.4), Vector.mult(velocity, 0.6)), 18),
-      );
+      // Measure the fling beyond the grip bounds too. Keep casual tosses short.
+      const launch = Vector.add(Vector.mult(body.velocity, 0.4), Vector.mult(velocity, 0.6));
+      const boost = clamp((-velocity.y - 12) / 18, 0, 1);
+      launch.y += boost * (velocity.y - launch.y);
+      Body.setVelocity(body, limit(launch, 18 + 8 * boost));
     }
     Sleeping.set(body, false);
     wake();

@@ -1,44 +1,24 @@
+import { drawStamp, stampCursor, sticker } from '../stamps.js';
+
 // Only visitor marks are painted here. Replay normalized strokes after a resize.
-export function createDoodles(canvas, tip, pos, delight) {
+export function createDoodles(canvas, tip, pos, delight, tools) {
   const main = canvas.closest('#about');
-  const $ = (s) => main.querySelector(s),
-    $$ = (s) => main.querySelectorAll(s);
   const ctx = canvas.getContext('2d');
   let width, height, pendingFrame;
-  const widths = [2, 4, 8, 13],
-    strokes = [];
+  const strokes = [];
   let color = '#305aff',
-    tool = 'pen',
-    weight = 1,
+    tool = 'select',
+    stamp,
+    weight = 4,
     future = [],
     current = null;
-  for (let c of ['#171817', '#305aff', '#e9377c', '#f7a126']) {
-    let b = document.createElement('button');
-    b.dataset.color = c;
-    b.title = ['Black', 'Blue', 'Pink', 'Orange'][$('.palette').children.length];
-    b.setAttribute('aria-label', b.title);
-    b.style.setProperty('--c', c);
-    b.innerHTML = '<b></b>';
-    $('.palette').append(b);
-  }
   function update() {
-    $$('[data-color]').forEach((el) => {
-      el.classList.toggle('chosen', el.dataset.color === color);
-      el.setAttribute('aria-pressed', el.dataset.color === color);
-    });
-    for (const k of ['pen', 'erase']) $('[data-act="' + k + '"]').setAttribute('aria-pressed', k === tool);
-    $('[data-act=undo]').disabled = !strokes.length;
-    $('[data-act=redo]').disabled = !future.length;
-    $('[data-act=clear]').disabled = visibleStart() === strokes.length;
-    const dot = $('[data-act=size] b');
-    dot.style.width = dot.style.height = 3 + widths[weight] + 'px';
-    $('[data-act=size]').title = 'Stroke width · ' + widths[weight] + ' px';
-    $('[data-act=size]').setAttribute(
-      'aria-label',
-      'Change stroke width, currently ' + widths[weight] + ' px',
-    );
+    tools.update(tool, color, weight, stamp, strokes.length, future.length, visibleStart() < strokes.length);
     tip.classList.toggle('erase', tool === 'erase');
+    canvas.style.cursor = tool === 'stamps' ? stampCursor(stamp) : '';
+    canvas.hidden = tool === 'select' && visibleStart() === strokes.length;
   }
+  update();
   function visibleStart() {
     for (let i = strokes.length - 1; i >= 0; i--) if (strokes[i].clear) return i + 1;
     return 0;
@@ -51,7 +31,18 @@ export function createDoodles(canvas, tip, pos, delight) {
     ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
     const w = width,
       h = height;
+    const x = pts[0][0] * w,
+      y = pts[0][1] * h;
+    const dx = pts.at(-1)[0] * w - x,
+      dy = pts.at(-1)[1] * h - y;
+    if (s.stamp) return drawStamp(ctx, sticker(s.stamp), x + dx, y + dy);
+    if (s.tool === 'rectangle') return ctx.strokeRect(x, y, dx, dy);
     ctx.beginPath();
+    if (s.tool === 'circle') {
+      ctx.arc(x, y, Math.hypot(dx, dy), 0, 2 * Math.PI);
+      ctx.stroke();
+      return;
+    }
     ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
     for (let i = 1; i < pts.length - 1; i++) {
       const [x, y] = pts[i],
@@ -82,15 +73,18 @@ export function createDoodles(canvas, tip, pos, delight) {
     ctx.setTransform(w / width, 0, 0, h / height, 0, 0);
     render();
   }
-  function act(k, swatch) {
-    if (swatch) {
-      color = swatch;
-      tool = 'pen';
+  function act(k, value) {
+    if (current) commit();
+    if (k === 'color' || k === 'width') {
+      if (k === 'color') color = value;
+      else weight = Number(value);
+      if (['select', 'erase', 'stamps'].includes(tool)) tool = 'pen';
     }
-    if (k === 'pen' || k === 'erase') tool = k;
-    if (k === 'size') {
-      weight = (weight + 1) % widths.length;
-      tool = 'pen';
+    if (['select', 'pen', 'erase'].includes(k)) tool = k;
+    if (k === 'shape') tool = value;
+    if (k === 'stamp') {
+      stamp = value;
+      tool = 'stamps';
     }
     if (k === 'undo' && strokes.length) future.push(strokes.pop());
     if (k === 'redo' && future.length) strokes.push(future.pop());
@@ -99,12 +93,13 @@ export function createDoodles(canvas, tip, pos, delight) {
       future = [];
     }
     update();
+    resize();
     render();
   }
   function locate(e, r = canvas.getBoundingClientRect()) {
     const x = e.clientX - r.left,
       y = e.clientY - r.top;
-    tip.hidden = e.pointerType === 'touch';
+    tip.hidden = e.pointerType === 'touch' || tool === 'stamps';
     pos(x, y);
     return [x / r.width, y / r.height];
   }
@@ -114,7 +109,9 @@ export function createDoodles(canvas, tip, pos, delight) {
     current = {
       points: [locate(e)],
       c: color,
-      w: tool === 'erase' ? 32 : widths[weight],
+      tool,
+      stamp: tool === 'stamps' ? stamp : null,
+      w: tool === 'erase' ? 32 : weight,
       erase: tool === 'erase',
       id: e.pointerId,
     };
@@ -128,11 +125,14 @@ export function createDoodles(canvas, tip, pos, delight) {
     if (current.id !== e.pointerId) return;
     const pts = e.getCoalescedEvents?.(),
       rect = canvas.getBoundingClientRect();
-    for (let p of pts?.length ? pts : [e]) current.points.push(locate(p, rect));
+    if (current.tool === 'pen' || current.erase) {
+      for (const p of pts?.length ? pts : [e]) current.points.push(locate(p, rect));
+    } else current.points[1] = locate(e, rect);
     if (!pendingFrame) pendingFrame = requestAnimationFrame(render);
   };
   function commit(e) {
     if (!current || (e && e.pointerId !== current.id)) return;
+    if (e?.type === 'pointerup') current.points.push(locate(e));
     strokes.push(current);
     current = null;
     future = [];
@@ -145,17 +145,9 @@ export function createDoodles(canvas, tip, pos, delight) {
     tip.hidden = true;
   };
 
-  function start() {
-    canvas.hidden = false;
-    tool = 'pen';
-    update();
-    resize();
-  }
   function stop() {
     if (current && canvas.hasPointerCapture(current.id)) canvas.releasePointerCapture(current.id);
-    commit();
-    tip.classList.remove('erase');
-    canvas.hidden = visibleStart() === strokes.length;
+    act('select');
   }
-  return { start, stop, resize, act };
+  return { stop, resize, act };
 }

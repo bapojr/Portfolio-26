@@ -1,4 +1,5 @@
-import { svgElement, toolbarIcon } from './toolbar-icons.js';
+import { stampCursor, sticker, stickers } from './stamps.js';
+import { toolbarIcon } from './toolbar-icons.js';
 import { createVisitorMarks } from './visitor-marks.js';
 
 const tools = [
@@ -17,14 +18,7 @@ const colors = [
   ['Blue', '#1795ED'],
   ['Violet', '#8A39FA'],
 ];
-const stamps = [
-  ['Mouse Cursor', 'pointer'],
-  ['Island', 'island'],
-  ['Football', 'football'],
-  ['Badminton Shuttlecock', 'shuttlecock'],
-  ['Pizza', 'pizza'],
-  ['Gaming Controller', 'gamepad'],
-];
+const stamps = [['Mouse Cursor', 'pointer'], ...stickers];
 const controlSelector = 'a, button, input, select, textarea, [contenteditable], [data-canvas-control]';
 
 function labeledButton(className, label) {
@@ -67,7 +61,7 @@ export function createToolbar(container, canvas, onToolChange) {
     (button, value) => button.style.setProperty('--swatch', value),
     value => { color = value; });
   const stampPalette = createPalette('stamp-choices', 'stamps', 'Stamp choices', stamps,
-    (button, value) => button.append(toolbarIcon(value)),
+    (button, value) => button.append(value === 'pointer' ? toolbarIcon(value) : sticker(value).cloneNode()),
     value => {
       stamp = value;
       updateStampCursor();
@@ -110,9 +104,7 @@ export function createToolbar(container, canvas, onToolChange) {
   setTool('select');
 
   function updateStampCursor() {
-    const image = svgElement('svg', { xmlns: 'http://www.w3.org/2000/svg', width: 36, height: 36 });
-    image.append(toolbarIcon(stamp, { x: 2, y: 2, width: 32, height: 32, stroke: '#161616' }));
-    canvas.style.setProperty('--stamp-cursor', `url("data:image/svg+xml,${encodeURIComponent(image.outerHTML)}") 18 18, crosshair`);
+    canvas.style.setProperty('--stamp-cursor', stampCursor(stamp));
   }
 
   function setTool(nextTool) {

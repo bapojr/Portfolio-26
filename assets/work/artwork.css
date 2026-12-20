@@ -37,17 +37,23 @@
 .world img {
   user-select: none;
 }
-.work-preview[data-art='ai-detector'] {
-  background: linear-gradient(130.855deg, #f1f7ff 6.14%, #c9ddff 55.26%, #93b8fa 93.86%);
+.direction-cover {
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+  pointer-events: none;
 }
-.work-preview[data-art='ai-illustrate'] {
-  background: linear-gradient(136.8476deg, #fff5ec 8.33%, #ffd6bd 52.5%, #f8a792 91.667%);
+.direction-cover img {
+  position: absolute;
+  max-width: none;
 }
-.work-preview[data-art='evidence-review'] {
-  background: linear-gradient(136.85deg, #f1fcf5 8%, #bef0dd 52%, #65ceb2 92%);
+.cover-1438 {
+  filter: brightness(0);
 }
-.work-preview[data-art='health-checks'] {
-  background: linear-gradient(136.85deg, #f7f4ff 8%, #e4dcff 52%, #bda6fa 92%);
+.work-preview:has(.direction-cover) {
+  border-radius: 1.94444% / 3.11111%;
 }
 
 .world {

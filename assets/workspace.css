@@ -8,6 +8,19 @@
   --dot-color: rgb(38 38 33 / 15%);
   --dot-spacing: 24px;
   --dot-size: 0.9px;
+  --section-dots: radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px))
+    center top / var(--dot-spacing) var(--dot-spacing);
+  --section-paper: var(--section-dots), var(--canvas-color);
+  --section-gutter: max(5%, (100% - 1340px) / 2);
+  --stage-gutter: max(5%, (100% - min(1340px, 162svh)) / 2);
+  --section-rule: #cacac5;
+  --editorial-ink: #171817;
+  --editorial-blue: #305aff;
+  --collaborator-pink: #df367e;
+  --frame-stroke: 1.25px;
+  --ease-settle: cubic-bezier(0.22, 0.72, 0.2, 1);
+  --action-radius: 30px;
+  --tool-icon-size: 22px;
   --ink: #161616;
   --muted: #595956;
   --surface: #fff;

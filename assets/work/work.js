@@ -89,12 +89,15 @@ export function createWork(root) {
   function update() {
     frame = 0;
     if (pinned) {
-      // Retain the existing anchor positions and travel. Each anchor has a
-      // settled interval on either side, including during reverse scrolling.
-      const position = Math.max(0, (scrollY - start) / step);
-      const pair = Math.min(rows.length - 1, Math.floor(position));
-      const t = pair === rows.length - 1 ? 0 : Math.max(0, Math.min(1, (position - pair - .18) / .75));
+      // Four intervals for five stops. The last assembly ends at the
+      // sticky boundary, without a spare interval after the last anchor.
+      const last = rows.length - 1;
+      const position = Math.max(0, (scrollY - Math.round(start)) / step);
+      const pair = Math.min(last, Math.floor(position));
+      const span = pair === last - 1 ? .82 : .75;
+      const t = pair === last ? 0 : Math.max(0, Math.min(1, (position - pair - .18) / span));
       const index = pair + Number(t >= .5);
+      stage.style.setProperty('--copy-focus', Math.min(1, Math.abs(t - .5) * 6));
       interaction.update(index, t);
       select(index);
       stack.show(pair, t);
@@ -133,9 +136,9 @@ export function createWork(root) {
     start = root.getBoundingClientRect().top + scrollY;
     step = Math.round(height * .96);
     if (pinned) {
-      root.style.setProperty('--travel', step * rows.length + 'px');
+      root.style.setProperty('--travel', step * (rows.length - 1) + 'px');
       rows.forEach(({ stop }, i) => stop.style.top = i * step + 'px');
-      if (previous >= 0 && previous <= rows.length) {
+      if (previous >= 0 && previous <= rows.length - 1) {
         const top = start + previous * step;
         if (Math.abs(scrollY - top) > 1) window.scrollTo({ top, behavior: 'instant' });
       }

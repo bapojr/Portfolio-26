@@ -1,9 +1,7 @@
 #selected-work {
-  --gutter: max(5%, (100% - 1340px) / 2);
+  --gutter: var(--section-gutter);
   --columns: minmax(0, 32.5fr) minmax(0, 62.5fr);
-  --dots: radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px))
-    center top / var(--dot-spacing) var(--dot-spacing);
-  background: var(--dots), var(--canvas-color);
+  background: var(--section-paper);
   position: relative;
   isolation: isolate;
 }
@@ -33,11 +31,11 @@
   z-index: 2;
   gap: 16px;
   padding-block: 14px;
-  background: var(--dots), var(--canvas-color);
+  background: var(--section-paper);
   text-transform: uppercase;
   color: var(--muted);
-  font: 500 11px/1.4 var(--font-mono);
-  letter-spacing: 0.035em;
+  font: var(--type-label);
+  letter-spacing: var(--type-tracking-label);
 }
 
 .work-bar h2 {
@@ -49,7 +47,7 @@
 .work-bar h2::after {
   content: '';
   height: 1px;
-  background: #cacac5;
+  background: var(--section-rule);
   flex: 1;
   margin-left: 6px;
 }
@@ -308,7 +306,7 @@ a.work-action:hover {
   pointer-events: none;
 }
 #selected-work[data-pinned] {
-  --gutter: max(5%, (100% - min(1340px, 162svh)) / 2);
+  --gutter: var(--stage-gutter);
   height: calc(100vh + var(--travel));
 }
 [data-pinned] .work-viewport {
@@ -318,7 +316,7 @@ a.work-action:hover {
   top: 0;
   height: 100vh;
   padding-block: clamp(16px, 25svh - 160px, 84px) 0;
-  background: var(--dots), var(--canvas-color);
+  background: var(--section-paper);
 }
 [data-pinned] .work-bar {
   position: static;
@@ -335,18 +333,9 @@ a.work-action:hover {
 [data-pinned] .work-project[inert] {
   pointer-events: none;
   visibility: hidden;
-  transition: visibility 0s 150ms;
 }
 [data-pinned] .work-project :is(.work-copy, .work-action, figcaption) {
-  transition: opacity 210ms ease-out 95ms, transform 280ms ease-out 75ms;
-}
-[data-pinned] .work-project[inert] :is(.work-copy, .work-action, figcaption) {
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 140ms ease-in, transform 150ms ease-in;
-}
-[data-pinned] .work-project[inert] .work-preview {
-  opacity: 0;
+  opacity: calc(.72 + .28 * var(--copy-focus, 1));
 }
 
 @media (prefers-reduced-motion: no-preference) {

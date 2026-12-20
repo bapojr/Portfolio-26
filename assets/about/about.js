@@ -1,3 +1,4 @@
+import { createTools } from './tools.js';
 import { createDoodles } from './doodles.js';
 import { portrait } from './portrait.js';
 import { createStickers } from './stickers.js';
@@ -190,23 +191,26 @@ export function createAbout(main, selectHero) {
   document.addEventListener('visibilitychange', syncPlayback);
   reduce.addEventListener('change', syncPlayback);
 
-  const ink = createDoodles(main.querySelector('canvas'), tip, pos, delight);
+  const controls = createTools(tools, choose);
+  const ink = createDoodles(main.querySelector('canvas'), tip, pos, delight, controls);
   function exit(restoreFocus = true) {
+    controls.close();
     if (!mode) return;
     ink.stop();
     mode.abort();
     mode = null;
-    tip.hidden = tools.hidden = true;
+    tip.hidden = true;
     main.classList.remove('drawing');
     invite.inert = false;
     interactive(true);
     grin(false);
-    if (restoreFocus) invite.focus({ preventScroll: true });
+    if (restoreFocus) $('[data-act=select]').focus({ preventScroll: true });
   }
   function outside(e) {
     if (!main.contains(e.target)) exit(false);
   }
-  invite.onclick = () => {
+  function activate() {
+    if (mode) return;
     if (playing) finish();
     selectHero();
     mode = new AbortController();
@@ -214,21 +218,27 @@ export function createAbout(main, selectHero) {
     document.addEventListener('keydown', shortcut, options);
     document.addEventListener('pointerdown', outside, options);
     document.addEventListener('focusin', outside, options);
-    tools.hidden = false;
     invite.inert = true;
     interactive(false);
     main.classList.add('drawing');
-    ink.start();
+  }
+  function choose(key, value) {
+    if (key === 'select') return exit();
+    if (!['undo', 'redo', 'clear'].includes(key)) activate();
+    ink.act(key, value);
+  }
+  invite.onclick = () => {
+    choose('pen');
     delight();
     $('[data-act=pen]').focus({ preventScroll: true });
-    if (tools.getBoundingClientRect().bottom > innerHeight) main.scrollIntoView({ block: 'end' });
+    if (tools.getBoundingClientRect().bottom > innerHeight) tools.scrollIntoView({ block: 'nearest' });
   };
-  tools.onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.act === 'done') exit();
-    else ink.act(b.dataset.act, b.dataset.color);
-  };
+  tools.addEventListener('keydown', (e) => {
+    if (!mode && e.key === 'Escape') {
+      controls.close();
+      $('[data-act=select]').focus({ preventScroll: true });
+    }
+  });
   function shortcut(e) {
     const undo = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z';
     if (!undo && e.key !== 'Escape') return;

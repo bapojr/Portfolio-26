@@ -2,7 +2,7 @@ import { ease } from './painters.js';
 
 // All measurements are in the artwork's common 1440 × 900 space.
 const GUIDE = Object.freeze({ columns: 12, margin: 72, gutter: 24, fill: 'rgba(255, 32, 48, .12)' });
-const STACK = Object.freeze({ pitch: 56, rotation: -14, scale: .814, spacing: 132 });
+const STACK = Object.freeze({ pitch: 49, rotation: -10, scale: .814, spacing: 116 });
 const targets = [
   [453, 446, 734, 690, 0],
   [1114, 209, 455, 228, 0],
@@ -73,11 +73,17 @@ function positionStack(planes, tilt, open) {
 
 // Snapshot only the required artwork at mount, before its hover painter runs.
 // Unwind the original group pose as a unit, preserving nested offsets and type.
-function capture(world, { name, bounds, layers, opacity = 1 }) {
+function capture(world, { name, bounds, layers, slice, opacity = 1 }) {
   const mask = document.createElement('div');
   mask.className = 'stack-mask';
   const art = world.cloneNode(false);
   art.style.perspective = 'none';
+  art.style.clipPath = 'none';
+  // The single checks drawer separates along its row boundary.
+  if (slice) {
+    const edge = bounds[1] + (slice === 'top' ? .5 : -.5) * bounds[3];
+    art.style.clipPath = slice === 'top' ? `inset(0 0 ${900 - edge}px)` : `inset(${edge}px 0 0)`;
+  }
   art.style.opacity = opacity;
   for (const selector of layers) {
     const layer = world.querySelector(selector).cloneNode(true);
@@ -122,7 +128,7 @@ function revealPair({ from, to, blade, border }, r, bleed = 0) {
 function paintHybrid(stack, t) {
   const tilt = between(t, .072, .335, .703, .952);
   const lift = between(t, .114, .349, .696, .916);
-  const tint = ease(.34, .70, t);
+  const tint = ease(.34, .66, t);
   const [, editor, layout] = stack.planes;
   positionStack(stack.planes, tilt, lift);
   stack.fills[1].style.opacity = tint;
@@ -133,12 +139,12 @@ function paintHybrid(stack, t) {
   editor.style.opacity = between(t, .095, .265, .76, .923);
   layout.style.opacity = between(t, .14, .302, .73, .894);
   stack.rear.border.style.opacity = lift;
-  revealPair(stack.rear, ease(.38, .665, t));
+  revealPair(stack.rear, ease(.38, .62, t));
 
   const alignment = between(t, .046, .314, .699, .959);
   stack.parts.forEach((part, k) => {
     const { group, border, from, to } = part;
-    const r = ease(.35 + .045 * k, .60 + .045 * k, t);
+    const r = ease(.35 + .022 * k, .65 - .022 * k, t);
     let [x, y, w, h, angle] = from.bounds.map((a, i) =>
       mix(mix(a, to.bounds[i], tint), targets[k][i], alignment),
     );
@@ -175,7 +181,7 @@ export function createStack(stage) {
       const workspace = capture(world, mapping.workspace);
       workspace.fit(1440, 900, false);
       const parts = mapping.parts.map((spec, i) => {
-        const part = capture(world, spec);
+        const part = capture(button.querySelector('.direction-cover') ?? world, spec);
         part.shift = spec.shift ?? 0;
         part.cropped = spec.cropHeight != null;
         part.expandedWidth = spec.expandedWidth ?? targets[i][2];

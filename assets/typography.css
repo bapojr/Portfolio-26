@@ -31,5 +31,10 @@
   --type-leading-reading: 1.65;
   --type-tracking-home-hero: -.03em;
   --type-tracking-hero-intro: -.01em;
+  --type-leading-label: 1.4;
+  --type-tracking-label: .035em;
+  --type-label: var(--type-weight-medium) 11px / var(--type-leading-label) var(--font-mono);
+  --type-editorial-label: var(--type-weight-regular) 14px / normal PGDMMono, monospace;
+  --type-tracking-action: -.02em;
   --type-reading-width: 70ch;
 }

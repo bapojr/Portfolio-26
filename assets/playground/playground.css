@@ -18,23 +18,20 @@
 }
 
 #playground {
-  --ink: #171817;
-  --blue: #305aff;
-  --gutter: max(5%, (100% - 1340px) / 2);
+  --ink: var(--editorial-ink);
+  --blue: var(--editorial-blue);
+  --gutter: var(--section-gutter);
   --gap: clamp(22px, 2.35vw, 44px);
   --card: min(36.6vw, 645px);
   --ease: cubic-bezier(0.22, 0.74, 0.18, 1);
   color: var(--ink);
   min-height: 100svh;
   padding-block: clamp(34px, 8svh, 105px) 7svh;
-  background:
-    radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px))
-      center top/var(--dot-spacing) var(--dot-spacing),
-    var(--canvas-color);
+  background: var(--section-paper);
   -webkit-font-smoothing: antialiased;
 }
 #selected-work[data-pinned] + #playground {
-  --gutter: max(5%, (100% - min(1340px, 162svh)) / 2);
+  --gutter: var(--stage-gutter);
 }
 @media (any-hover: hover) and (any-pointer: fine) {
   #playground {
@@ -88,9 +85,7 @@
   margin: 0 var(--gutter);
 }
 #playground .line {
-  font:
-    14px PGDMMono,
-    monospace;
+  font: var(--type-editorial-label);
   letter-spacing: 0.015em;
   gap: 23px;
 }
@@ -254,7 +249,7 @@
   height: 19px;
 }
 #playground .on .exit {
-  background: #171817;
+  background: var(--editorial-ink);
   color: white;
   transform: translate(1px, -1px);
 }
@@ -588,7 +583,7 @@ body:has(#pg-stampDialog[open]) {
   display: flex;
   background: #f0f2ff;
   font: 500 23px/1.43 Plex;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--type-tracking-action);
 }
 #playground .answer .summary {
   overflow: hidden;
@@ -662,21 +657,21 @@ body:has(#pg-stampDialog[open]) {
   left: 102px;
   top: 188px;
   font: 700 65px/1.2 PGDMSans;
-  border: 3px solid #305aff;
+  border: 3px solid var(--editorial-blue);
   padding: 5px 18px;
   letter-spacing: -0.07em;
 }
 #playground .name:before {
   content: 'Product Designer';
   font: 19px PGDMMono;
-  color: #305aff;
+  color: var(--editorial-blue);
   position: absolute;
   left: 0;
   top: -35px;
   letter-spacing: -0.04em;
 }
 #playground .homepage .name i {
-  border-color: #305aff;
+  border-color: var(--editorial-blue);
 }
 #playground .dock {
   position: absolute;

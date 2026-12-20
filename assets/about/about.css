@@ -1,10 +1,10 @@
-#about svg {
+#about svg:not(:where(#about-tools *)) {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-#about button {
+#about button:not(:where(#about-tools *)) {
   color: inherit;
   border: 0;
   cursor: pointer;
@@ -18,34 +18,22 @@
   outline: 3px solid var(--blue);
   outline-offset: 5px;
 }
-#about .about-icon {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 #about .eyebrow,
 #about .more,
-#about #about-tools,
-#about .palette,
-#about #about-tools button,
 #about .select span {
   display: flex;
   align-items: center;
 }
 #about {
-  --ink: #171817;
-  --blue: #305aff;
-  --pink: #df367e;
+  --ink: var(--editorial-ink);
+  --blue: var(--editorial-blue);
+  --pink: var(--collaborator-pink);
   --paper: #f8f8f6;
-  --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
+  --ease: var(--ease-settle);
   --s: clamp(222px, min(38svh, 35vw), 400px);
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
   min-height: 100svh;
   padding: clamp(26px, 4.3svh, 66px) 0;
   display: flex;
@@ -58,10 +46,7 @@
     Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
-  background:
-    radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px))
-      center top/var(--dot-spacing) var(--dot-spacing),
-    var(--canvas-color);
+  background: var(--section-paper);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -71,10 +56,8 @@
 #about .eyebrow {
   gap: 9px;
   justify-content: center;
-  font:
-    14px PGDMMono,
-    monospace;
-  letter-spacing: 0.035em;
+  font: var(--type-editorial-label);
+  letter-spacing: var(--type-tracking-label);
 }
 #about .eyebrow svg {
   width: 20px;
@@ -152,7 +135,7 @@
 #about .select {
   position: absolute;
   inset: -1% -3%;
-  border: 1.25px solid #527aff;
+  border: var(--frame-stroke) solid #527aff;
   opacity: 0;
   transform: scale(0.94);
   color: var(--blue);
@@ -249,7 +232,7 @@
     sans-serif;
   color: white;
   letter-spacing: -0.01em;
-  background: #171817;
+  background: var(--editorial-ink);
   border-radius: 7px;
   opacity: 0;
   transform: translate(-50%, 5px);
@@ -303,7 +286,7 @@
   font:
     500 15px PGDMSans,
     sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--type-tracking-action);
   border-radius: 2px 9px 9px 9px;
   box-shadow: 0 3px 6px #7d113315;
 }
@@ -327,11 +310,11 @@
 #about .more,
 #about #about-return {
   padding: 0 23px;
-  border-radius: 30px;
+  border-radius: var(--action-radius);
   background: var(--ink);
   color: white;
   height: 51px;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--type-tracking-action);
   font-size: 16px;
   gap: 14px;
 }
@@ -380,66 +363,54 @@
   opacity: 0;
   pointer-events: none;
 }
-#about #about-tools {
-  position: absolute;
-  bottom: clamp(17px, 3svh, 44px);
+#about-tools {
+  position: relative;
   z-index: 8;
-  gap: 4px;
-  max-width: 96%;
-  justify-content: center;
-  padding: 7px;
-  border: 1px solid #dddeda;
-  border-radius: 18px;
-  box-shadow:
-    0 6px 25px #1a192214,
-    0 1px 3px #1a19220c;
-  background: white;
+  inset: auto;
+  transform: none;
+  margin-top: clamp(18px, 3svh, 32px);
+  inline-size: max-content;
+  max-width: calc(100% - 16px);
 }
-#about #about-tools button {
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+#about.drawing #about-tools {
+  position: sticky;
+  bottom: 12px;
 }
-#about #about-tools button:hover:enabled {
-  background: #efefec;
+#about-tools .toolbar-bar {
+  gap: 3px;
 }
-#about #about-tools button:disabled {
-  opacity: 0.25;
+#about-tools .tool-button {
+  flex: 0 0 min(var(--tool-size), 9.5vw);
+}
+#about-tools button:disabled {
+  opacity: .32;
   cursor: default;
 }
-#about #about-tools button[data-act][aria-pressed='true'] {
-  background: var(--blue);
-  color: white;
+#about-tools .tool-palette {
+  max-width: 100%;
+  justify-content: center;
 }
-#about #about-tools i {
-  height: 23px;
-  width: 1px;
-  background: #dedede;
-  margin: 0 4px;
+#about-tools .palette-choice .tool-tooltip { display: none; }
+#about-tools:has([data-open]) .tool-tooltip {
+  visibility: hidden;
 }
-#about #about-tools button[data-color] {
-  width: 29px;
+#about-tools [aria-controls]::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 4px;
+  border: 3px solid transparent;
+  border-bottom-color: currentColor;
+  rotate: 135deg;
 }
-#about #about-tools b {
-  border-radius: 100%;
-  width: 18px;
-  height: 18px;
-  background: var(--c, #171817);
-}
-#about #about-tools button.chosen b {
-  outline: 1.6px solid var(--c);
-  outline-offset: 2px;
-}
-#about #about-tools button[data-act='done'] {
-  background: #191919;
-  color: white;
-  font: 14px PGDMSans;
-  width: auto;
-  padding: 0 16px;
-}
-#about #about-tools button[data-act='done']:hover {
-  background: var(--blue);
+@media (max-width: 600px), (pointer: coarse) {
+  /* Leave a touch scroll lane over the headline while a tool is active. */
+  #about.drawing .intro { position: relative; z-index: 7; width: 100%; }
+  #about-tools .toolbar-bar { gap: 1px; }
+  #about-tools .tool-divider { display: none; }
+  #about-tools .tool-button { flex-basis: min(44px, 9.8vw); }
+  #about-tools .tool-tooltip { display: none; }
+  #about-style { display: grid; grid-template-columns: repeat(4, 1fr); }
 }
 #about #about-tip {
   position: absolute;
@@ -488,7 +459,7 @@
 #about dialog p {
   font-size: 18px;
   line-height: 1.5;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--type-tracking-action);
   color: #42433f;
 }
 #about #about-close {
@@ -539,25 +510,6 @@
   #about .select span {
     font-size: 12px;
   }
-  #about #about-tools {
-    padding: 5px;
-    gap: 0;
-    flex-wrap: wrap;
-    width: min(95%, 485px);
-    bottom: 14px;
-  }
-  #about #about-tools button {
-    width: 34px;
-  }
-  #about #about-tools button[data-color] {
-    width: 27px;
-  }
-  #about #about-tools i {
-    display: none;
-  }
-  #about #about-tools button[data-act='done'] {
-    padding: 0 12px;
-  }
   #about .more {
     height: 47px;
     font-size: 15px;
@@ -573,23 +525,6 @@
   #about #about-invite {
     top: 79%;
     right: 9%;
-  }
-  #about #about-tools {
-    width: 285px;
-    padding: 6px 10px;
-    gap: 3px;
-  }
-  #about #about-tools i:nth-of-type(2) {
-    display: block;
-    flex-basis: 100%;
-    height: 0;
-  }
-  #about #about-tools button {
-    height: 34px;
-    width: 38px;
-  }
-  #about.drawing {
-    min-height: max(610px, 100svh);
   }
 }
 @media (prefers-reduced-motion: reduce) {

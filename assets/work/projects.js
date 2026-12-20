@@ -9,9 +9,9 @@ export const projects = [
     stack: {
       workspace: { name: 'Editor', layers: ['[data-f="1048"]'], bounds: [562.5, 303.5, 1125, 607, 0], opacity: .24 },
       parts: [
-        { name: 'Document', layers: ['.sheet'], bounds: [527, 650.83, 838, 1086, -3.7], cropHeight: 690 },
-        { name: 'Estimate', layers: ['[data-f="970"]'], bounds: [1083.86, 197.38, 519.726, 260.756, 0] },
-        { name: 'Breakdown', layers: ['[data-f="978"]'], bounds: [1083.86, 590.75, 519.726, 486.685, 0] },
+        { name: 'Marked manuscript', layers: ['.cover-1358', '.cover-1381'], bounds: [474, 486, 845, 826, 0], expandedWidth: 694 },
+        { name: 'Document estimate', layers: ['.cover-1410'], bounds: [1080, 345, 562, 420, 0], shift: 60 },
+        { name: 'Highlight verdict', layers: ['.cover-1419'], bounds: [1080, 635, 562, 110, 0], shift: -24 },
       ],
     },
     title: 'AI Detector',
@@ -30,9 +30,9 @@ export const projects = [
     stack: {
       workspace: { name: 'Canvas', layers: ['[data-i="1126"]'], bounds: [496.5, 310, 993, 620, 0] },
       parts: [
-        { name: 'Poster', layers: ['.plane:has(> [data-plate="1044"])'], bounds: [488.408, 469.344, 824, 788.686, -4.3] },
-        { name: 'References', layers: ['[data-i="1076"]'], bounds: [1140.5, 284.198, 485, 254.396, 0] },
-        { name: 'Prompt', layers: ['[data-i="1085"]'], bounds: [1140.5, 556.69, 485, 207.379, 0], shift: -62 },
+        { name: 'Scientific plate', layers: ['.cover-1422', '.cover-1432', '.cover-1433', '.cover-1438'], bounds: [448, 453, 714, 782, 0], expandedWidth: 624 },
+        { name: 'Selected references', layers: ['.cover-1440'], bounds: [1080, 276, 492, 258, 0] },
+        { name: 'Prompt and style', layers: ['.cover-1449'], bounds: [1056, 605, 616, 264, 0], shift: -62 },
       ],
     },
     title: 'AI Illustrate',
@@ -72,9 +72,9 @@ export const projects = [
     stack: {
       workspace: { name: 'Review', layers: ['.enlarged'], bounds: [602, 361, 1204, 722, 0], opacity: .45 },
       parts: [
-        { name: 'Evidence Review', layers: ['.paper', '.passage'], bounds: [479.5, 447, 795, 727 * 795 / 832, -4.5] },
-        { name: 'Verified source', layers: ['.positive', '.reference'], bounds: [1121, 302, 516, 338, 0], shift: 36 },
-        { name: 'Unverified claim', layers: ['.negative'], bounds: [1121, 626, 516, 252, 0], shift: -32 },
+        { name: 'Highlighted claim', layers: ['.cover-1475', '.cover-1505', '.cover-1506'], bounds: [442, 470, 748, 738, 0], expandedWidth: 696 },
+        { name: 'Source excerpt', layers: ['.cover-1493', '.cover-1507'], bounds: [1064, 366, 558, 594, 0], shift: 90 },
+        { name: 'Verification', layers: ['.cover-1508'], bounds: [1039, 680, 646, 266, 0], shift: 85 },
       ],
     },
     title: 'Evidence Review',
@@ -93,9 +93,9 @@ export const projects = [
     stack: {
       workspace: { name: 'Document', layers: ['.hc-draft', '.hc-edit'], bounds: [634, 356, 1268, 712, 0], opacity: .38 },
       parts: [
-        { name: 'Health Checks', layers: ['.hc-pick', '.hc-run'], bounds: [439.5, 448, 707, 715.5, -4.5] },
-        { name: 'Plagiarism', layers: ['.hc-result'], bounds: [1095, 211, 562, 202, 0] },
-        { name: 'Grammar & AI', layers: ['.hc-result + .hc-result', '.hc-result + .hc-result + .hc-result'], bounds: [1095, 566.5, 562, 439, 0], shift: -45 },
+        { name: 'Tabbed folder', layers: ['.cover-1530'], bounds: [500, 450, 842, 719, 0] },
+        { name: 'Document Health Check', layers: ['.cover-1552'], bounds: [958, 301, 792, 158, 0], shift: 52, slice: "top" },
+        { name: 'Check results', layers: ['.cover-1552'], bounds: [958, 532, 792, 304, 0], shift: -52, slice: "bottom" },
       ],
     },
     title: 'Health Checks',

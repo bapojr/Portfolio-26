@@ -1,7 +1,7 @@
-import { svgElement, toolbarIcon } from './toolbar-icons.js';
+import { stampGraphic, stampSize } from './stamps.js';
+import { svgElement } from './toolbar-icons.js';
 
 const strokeWidth = 2.25;
-const stampSize = 32;
 const eraserRadius = 9;
 
 function nearSegment(point, start, end, radius) {
@@ -67,14 +67,15 @@ export function createVisitorMarks(surface) {
   }
 
   function placeStamp(name, point) {
-    const graphic = toolbarIcon(name, {
-      width: stampSize,
-      height: stampSize,
-      x: point.x - stampSize / 2,
-      y: point.y - stampSize / 2,
+    const size = name === 'pointer' ? 32 : stampSize;
+    const graphic = stampGraphic(name, {
+      width: size,
+      height: size,
+      x: point.x - size / 2,
+      y: point.y - size / 2,
       'data-mark': 'stamp',
     });
-    stamps.set(graphic, point);
+    stamps.set(graphic, { ...point, size });
     layer.append(graphic);
   }
 
@@ -88,8 +89,8 @@ export function createVisitorMarks(surface) {
         return;
       }
       const stamp = stamps.get(mark);
-      if (stamp && Math.abs(stamp.x - point.x) <= stampSize / 2 + eraserRadius
-        && Math.abs(stamp.y - point.y) <= stampSize / 2 + eraserRadius) {
+      if (stamp && Math.abs(stamp.x - point.x) <= stamp.size / 2 + eraserRadius
+        && Math.abs(stamp.y - point.y) <= stamp.size / 2 + eraserRadius) {
         stamps.delete(mark);
         mark.remove();
         return;

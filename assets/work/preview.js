@@ -1,3 +1,4 @@
+import { mountCover } from './covers.js';
 import { mountArtwork, ease, RETURN_MS } from './painters.js';
 
 const HOLD = 1350;
@@ -19,7 +20,9 @@ export function createPreview(button, project, reduced, register) {
     last = 0;
 
   function resize() {
-    if (world) world.style.transform = `scale(${button.getBoundingClientRect().width / 1440})`;
+    if (!world) return;
+    const scale = `scale(${button.getBoundingClientRect().width / 1440})`;
+    for (const layer of button.children) layer.style.transform = scale;
   }
 
   // Negative time is the pause at the opening pose. During both pauses
@@ -83,14 +86,14 @@ export function createPreview(button, project, reduced, register) {
     const artwork = await project.artwork();
     button.innerHTML = artwork.default;
     world = button.firstElementChild;
-    paint = mountArtwork(world, project.painter ?? artwork.painter);
+    paint = mountCover(button, world, project.id, mountArtwork(world, project.painter ?? artwork.painter));
     resize();
     paint(0, 0);
     register(world);
     depth = target;
     if (depth) paint(depth, 0);
     // Pre-decode the hidden detail artwork while the resting pose is on screen.
-    await Promise.allSettled([...world.querySelectorAll('img')].map((image) => image.decode()));
+    await Promise.allSettled([...button.querySelectorAll('img')].map((image) => image.decode()));
     wake();
   }
 
@@ -212,7 +215,7 @@ export function connectInteraction(previews, signal) {
   signal.addEventListener(
     'abort',
     () => {
-      cancelAnimationFrame(check);
+      clearTimeout(check);
       visibility.disconnect();
       previews.forEach((preview) => preview.suspend(true));
     },
@@ -263,12 +266,12 @@ export function connectInteraction(previews, signal) {
   );
   return {
     dismiss() {
-      cancelAnimationFrame(check);
+      clearTimeout(check);
       dismissed = null;
       dismiss();
     },
     update(index, progress) {
-      cancelAnimationFrame(check);
+      clearTimeout(check);
       const moving = progress > 0 && progress < 1;
       const active = previews[index];
       if (moving || transforming || previous !== active) {
@@ -282,15 +285,15 @@ export function connectInteraction(previews, signal) {
       }
       previous = active;
       transforming = moving;
-      if (moving || !active || current || !pointer || active === dismissed) return;
+      if (moving || !active || current || !pointer || active === dismissed || signal.aborted) return;
 
       // Hit-test after the inert switch. Discard stale checks if a fast scroll
       // passes through an assembled stop before the browser presents it.
       const y = scrollY;
-      check = requestAnimationFrame(() => {
+      check = setTimeout(() => {
         if (scrollY !== y || !pointer || document.hidden || current || dismissed === active) return;
         if (document.elementFromPoint(...pointer) === active.button) open(active, true);
-      });
+      }, 140);
     },
   };
 }
