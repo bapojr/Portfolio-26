@@ -1,3 +1,4 @@
+import { createAbout } from './about/about.js';
 import { createPlayground } from './playground/playground.js';
 import { createWork } from './work/work.js';
 import { createMarquee } from './marquee.js';
@@ -22,7 +23,7 @@ const rulers = createRulers(
 const board = createNavigation(workspace.querySelector('[data-navigation]'), navigation);
 const selection = createCanvasSelection(canvas, rulers, 'hero-name');
 const hero = createHero(canvas.element, selection.refresh);
-createToolbar(workspace.querySelector('[data-toolbar]'), canvas.element, selection.setTool);
+const selectHero = createToolbar(workspace.querySelector('[data-toolbar]'), canvas.element, selection.setTool);
 createWorkspacePanels(workspace, canvas, navigation, board, selection);
 
 function updateLayout() {
@@ -39,3 +40,4 @@ window.addEventListener('resize', canvas.updateMetadata);
 createMarquee(document.querySelector('.marquee'));
 createWork(document.querySelector('#selected-work'));
 createPlayground(document.querySelector('#playground'));
+createAbout(document.querySelector('#about'), selectHero);

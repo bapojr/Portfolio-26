@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="./assets/work/work.css">
     <link rel="stylesheet" href="./assets/work/cyborg.css">
     <link rel="stylesheet" href="./assets/playground/playground.css">
+    <link rel="stylesheet" href="./assets/about/about.css">
     <script type="module" src="./assets/main.js"></script>
   </head>
   <body>
@@ -128,6 +129,151 @@
             <button class="close" aria-label="Close preview">×</button>
           </div>
           <div class="content"></div>
+        </dialog>
+      </section>
+
+      <section id="about" aria-labelledby="about-title">
+        <svg style="display: none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <symbol id="about-pen" viewBox="0 0 24 24">
+            <path d="m4 16 12.5-12.5a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
+          </symbol>
+          <symbol id="about-erase" viewBox="0 0 24 24">
+            <path
+              d="M9 20h-2L2.8 16a2 2 0 0 1 0-3L13 3a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9H9zm-2-11 8 8m-3 3h10"
+            />
+          </symbol>
+          <symbol id="about-undo" viewBox="0 0 24 24"><path d="M4 9h10a6 6 0 0 1 0 12h-2M9 4 4 9l5 5" /></symbol>
+          <symbol id="about-trash" viewBox="0 0 24 24">
+            <path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 7v6m4-6v6" />
+          </symbol>
+          <symbol id="about-stylus" viewBox="0 0 55 55">
+            <g transform="rotate(-47 3 52)" stroke="#fff" stroke-width="4.5" stroke-linejoin="round">
+              <path d="M3 52l10-5h44q5 0 5 5t-5 5H13Z" fill="#161616" />
+              <path d="M3 52l10-5h44q5 0 5 5t-5 5H13Z" stroke="#171717" stroke-width="1.3" fill="#171717" />
+              <path d="M49 47.5v9M13 48v8" stroke-width="1.6" />
+              <path d="M53 48h4q4 0 4 4t-4 4h-4Z" fill="#ff79ae" stroke="none" />
+              <path d="M7 52l5-3v6z" fill="#ffcd86" stroke="none" />
+            </g>
+          </symbol>
+        </svg>
+
+        <div class="intro">
+          <div class="eyebrow">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2Q11 11 13 22M2 12Q12 13 22 11M4.5 5Q12 11 19 19M5 19Q13 12 19 4"
+                fill="none"
+                stroke="#305aff"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </svg>
+            ABOUT ME
+          </div>
+          <h2 id="about-title">
+            There's a person
+            <br />
+            behind all these
+            <span>
+              layers.
+              <svg viewBox="0 0 200 24" preserveAspectRatio="none">
+                <path
+                  d="M3 19Q75 -1 196 7Q107 9 42 21"
+                  stroke="#305aff"
+                  stroke-width="4.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  fill="none"
+                />
+              </svg>
+            </span>
+          </h2>
+        </div>
+        <div id="about-board">
+          <div id="about-art">
+            <button id="about-portrait" aria-haspopup="dialog" inert aria-label="More about Sushrut"></button>
+            <div class="select" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <span>
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor">
+                  <path d="M1 4h12M1 10h12M4 1v12M10 1v12" />
+                </svg>
+                Sushrut
+              </span>
+            </div>
+          </div>
+          <button id="about-invite" aria-controls="about-tools" inert aria-label="Doodle with me">
+            <svg viewBox="0 0 27 31">
+              <path
+                d="M2 2L24.5 15.5 14 17.5 9 28Z"
+                stroke="white"
+                stroke-width="2"
+                stroke-linejoin="round"
+                fill="currentColor"
+              />
+            </svg>
+            <span>Doodle with me!</span>
+          </button>
+        </div>
+        <div class="footer">
+          <button class="more" aria-haspopup="dialog" inert>
+            More about me
+            <svg viewBox="0 0 20 20">
+              <path
+                d="M4 16 16 4M4 4H16V16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div id="about-objects"></div>
+        <canvas aria-label="Draw on the dotted canvas" hidden></canvas>
+        <div id="about-tools" hidden role="group" aria-label="Doodle tools">
+          <button data-act="pen" title="Pen" aria-label="Pen">
+            <svg class="about-icon"><use href="#about-pen" /></svg>
+          </button>
+          <button data-act="erase" title="Eraser" aria-label="Eraser">
+            <svg class="about-icon"><use href="#about-erase" /></svg>
+          </button>
+          <i></i>
+          <div class="palette"></div>
+          <button data-act="size" title="Change stroke width" aria-label="Change stroke width"><b></b></button>
+          <i></i>
+          <button data-act="undo" title="Undo" aria-label="Undo">
+            <svg class="about-icon"><use href="#about-undo" /></svg>
+          </button>
+          <button data-act="redo" title="Redo" aria-label="Redo">
+            <svg class="about-icon" style="transform: scaleX(-1)"><use href="#about-undo" /></svg>
+          </button>
+          <button data-act="clear" title="Clear doodles" aria-label="Clear doodles">
+            <svg class="about-icon"><use href="#about-trash" /></svg>
+          </button>
+          <button data-act="done">Done</button>
+        </div>
+        <div id="about-tip" aria-hidden="true" hidden>
+          <svg><use href="#about-stylus" /></svg>
+        </div>
+
+        <dialog aria-labelledby="about-profile">
+          <button id="about-close" aria-label="Close" autofocus>×</button>
+          <div class="eyebrow">SUSHRUT BAPORIKAR</div>
+          <h3 id="about-profile">Hi, I’m Sushrut.</h3>
+          <p>
+            I’m a product designer who likes to build. Sometimes the easiest way to explain an interaction is to let
+            someone try it.
+          </p>
+          <p>
+            That’s how I like to work on everything from research tools at Paperpal to the drawing canvas you just
+            saw.
+          </p>
+          <button id="about-return">Back to the canvas</button>
         </dialog>
       </section>
     </main>

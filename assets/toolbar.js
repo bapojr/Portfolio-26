@@ -239,4 +239,6 @@ export function createToolbar(container, canvas, onToolChange) {
     setTool('select');
     if (restoreFocus) buttons.get('select').focus();
   });
+
+  return () => setTool('select');
 }

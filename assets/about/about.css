@@ -1,0 +1,640 @@
+#about svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#about button {
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  background: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#about button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 5px;
+}
+#about .about-icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#about .eyebrow,
+#about .more,
+#about #about-tools,
+#about .palette,
+#about #about-tools button,
+#about .select span {
+  display: flex;
+  align-items: center;
+}
+#about {
+  --ink: #171817;
+  --blue: #305aff;
+  --pink: #df367e;
+  --paper: #f8f8f6;
+  --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
+  --s: clamp(222px, min(38svh, 35vw), 400px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  padding: clamp(26px, 4.3svh, 66px) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font:
+    16px PGDMSans,
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(circle, var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 0.4px))
+      center top/var(--dot-spacing) var(--dot-spacing),
+    var(--canvas-color);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#about .intro {
+  text-align: center;
+}
+#about .eyebrow {
+  gap: 9px;
+  justify-content: center;
+  font:
+    14px PGDMMono,
+    monospace;
+  letter-spacing: 0.035em;
+}
+#about .eyebrow svg {
+  width: 20px;
+  height: 20px;
+}
+#about h2,
+#about h3 {
+  font-size: clamp(46px, min(8.6svh, 6vw), 100px);
+  line-height: 1.015;
+  letter-spacing: -0.069em;
+  margin: clamp(14px, 2.3svh, 30px) 0 0;
+}
+#about h2 span {
+  position: relative;
+}
+#about h2 span svg {
+  position: absolute;
+  width: 103%;
+  height: 0.28em;
+  left: -1%;
+  bottom: -0.06em;
+  transform: rotate(-2deg);
+}
+#about #about-board {
+  position: relative;
+  width: min(100%, calc(3.45 * var(--s)));
+  height: calc(var(--s) * 1.43);
+  margin: clamp(8px, 1.4svh, 24px) auto 0;
+  flex: none;
+}
+#about #about-art {
+  position: absolute;
+  height: var(--s);
+  width: calc(0.8 * var(--s));
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+}
+#about #about-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+#about #about-face {
+  transition: transform 0.44s var(--ease);
+  transform-origin: 50% 88%;
+}
+#about #about-happy {
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+#about #about-look,
+#about #about-smile {
+  transition: opacity 0.15s;
+}
+#about.grin #about-face {
+  transform: rotate(-5deg) translateY(-1.5%) scale(1.02);
+}
+#about.grin #about-happy {
+  opacity: 1;
+}
+#about.grin #about-look,
+#about.grin #about-smile {
+  opacity: 0;
+}
+#about #about-look {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(var(--x, 0px), var(--y, 0px)) scaleY(var(--blink, 1));
+  transition:
+    opacity 0.15s,
+    transform 0.16s ease-out;
+}
+#about .select {
+  position: absolute;
+  inset: -1% -3%;
+  border: 1.25px solid #527aff;
+  opacity: 0;
+  transform: scale(0.94);
+  color: var(--blue);
+  pointer-events: none;
+}
+#about.ready .select {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.48s var(--ease),
+    opacity 0.35s;
+}
+#about .select i {
+  position: absolute;
+  background: white;
+  border: 1.4px solid var(--blue);
+  width: 9px;
+  height: 9px;
+}
+#about .select i:nth-child(1) {
+  top: -5px;
+  left: -5px;
+}
+#about .select i:nth-child(2) {
+  top: -5px;
+  right: -5px;
+}
+#about .select i:nth-child(3) {
+  bottom: -5px;
+  left: -5px;
+}
+#about .select i:nth-child(4) {
+  bottom: -5px;
+  right: -5px;
+}
+#about .select span {
+  position: absolute;
+  font:
+    13px PGDMMono,
+    monospace;
+  left: -1px;
+  bottom: calc(100% + 8px);
+  gap: 4px;
+}
+#about .select span svg {
+  width: 14px;
+  height: 14px;
+}
+#about #about-objects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#about .sticker {
+  position: absolute;
+  pointer-events: none;
+  touch-action: none;
+  cursor: grab;
+  width: var(--width);
+  aspect-ratio: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+#about .sticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transform: rotate(calc(var(--ang) - 18deg)) scale(0.6);
+  filter: drop-shadow(0 5px 3px #19162d14);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.85, 0.26, 1.35),
+    filter 0.25s;
+}
+#about.ready .sticker {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.34s;
+}
+#about.ready .sticker img {
+  transform: rotate(var(--ang)) scale(1);
+}
+#about .sticker span {
+  pointer-events: none;
+  position: absolute;
+  white-space: nowrap;
+  bottom: -29px;
+  left: 50%;
+  padding: 5px 10px;
+  font:
+    13px PGDMSans,
+    sans-serif;
+  color: white;
+  letter-spacing: -0.01em;
+  background: #171817;
+  border-radius: 7px;
+  opacity: 0;
+  transform: translate(-50%, 5px);
+  transition: 0.18s;
+}
+@media (hover: hover) {
+  #about .sticker:hover img {
+    transform: rotate(calc(var(--ang) + 7deg)) scale(1.09);
+  }
+  #about.ready .sticker:hover:not(.grab) span {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0.23s;
+  }
+}
+#about .sticker.grab {
+  cursor: grabbing;
+}
+#about .sticker.grab img {
+  transform: rotate(calc(var(--ang) + var(--tilt, 0deg))) scale(1.16);
+  filter: drop-shadow(0 12px 7px #19162d2b);
+  transition:
+    transform 0.19s,
+    filter 0.2s;
+}
+#about #about-invite {
+  position: absolute;
+  left: 64.5%;
+  top: 43%;
+  padding: 20px 0 0 18px;
+  color: var(--pink);
+  opacity: 0;
+  transform: translate(12px, 8px) scale(0.87);
+  pointer-events: none;
+  z-index: 3;
+}
+#about #about-invite svg {
+  position: absolute;
+  width: 26px;
+  height: 30px;
+  left: 0;
+  top: 0;
+  filter: drop-shadow(0 1px 1px #4f151c20);
+}
+#about #about-invite span {
+  display: block;
+  padding: 7px 12px;
+  background: var(--pink);
+  color: white;
+  white-space: nowrap;
+  font:
+    500 15px PGDMSans,
+    sans-serif;
+  letter-spacing: -0.02em;
+  border-radius: 2px 9px 9px 9px;
+  box-shadow: 0 3px 6px #7d113315;
+}
+#about.called #about-invite {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity 0.3s,
+    transform 0.45s var(--ease);
+}
+#about.called #about-invite:hover {
+  transform: scale(1.06) rotate(-3deg);
+}
+#about .footer {
+  height: 55px;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+#about .more,
+#about #about-return {
+  padding: 0 23px;
+  border-radius: 30px;
+  background: var(--ink);
+  color: white;
+  height: 51px;
+  letter-spacing: -0.02em;
+  font-size: 16px;
+  gap: 14px;
+}
+#about .more svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.3s;
+}
+#about .more {
+  opacity: 0;
+  transform: translateY(7px);
+  pointer-events: none;
+}
+#about.ready .more {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.4s 0.1s,
+    transform 0.4s 0.1s,
+    background 0.23s;
+}
+#about .more:hover,
+#about #about-return:hover {
+  background: var(--blue);
+}
+#about .more:hover svg {
+  transform: translate(2px, -2px);
+}
+#about canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#about.drawing canvas {
+  pointer-events: auto;
+  touch-action: pinch-zoom;
+  cursor: none;
+}
+#about.drawing #about-invite,
+#about.drawing .more,
+#about.drawing .select {
+  opacity: 0;
+  pointer-events: none;
+}
+#about #about-tools {
+  position: absolute;
+  bottom: clamp(17px, 3svh, 44px);
+  z-index: 8;
+  gap: 4px;
+  max-width: 96%;
+  justify-content: center;
+  padding: 7px;
+  border: 1px solid #dddeda;
+  border-radius: 18px;
+  box-shadow:
+    0 6px 25px #1a192214,
+    0 1px 3px #1a19220c;
+  background: white;
+}
+#about #about-tools button {
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+#about #about-tools button:hover:enabled {
+  background: #efefec;
+}
+#about #about-tools button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+#about #about-tools button[data-act][aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+#about #about-tools i {
+  height: 23px;
+  width: 1px;
+  background: #dedede;
+  margin: 0 4px;
+}
+#about #about-tools button[data-color] {
+  width: 29px;
+}
+#about #about-tools b {
+  border-radius: 100%;
+  width: 18px;
+  height: 18px;
+  background: var(--c, #171817);
+}
+#about #about-tools button.chosen b {
+  outline: 1.6px solid var(--c);
+  outline-offset: 2px;
+}
+#about #about-tools button[data-act='done'] {
+  background: #191919;
+  color: white;
+  font: 14px PGDMSans;
+  width: auto;
+  padding: 0 16px;
+}
+#about #about-tools button[data-act='done']:hover {
+  background: var(--blue);
+}
+#about #about-tip {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  margin: -45.4px 0 0 -2.6px;
+  pointer-events: none;
+  filter: drop-shadow(1px 3px 3px #0002);
+}
+#about #about-tip.erase {
+  margin: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #777;
+  background: #ffffff9c;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+#about #about-tip.erase svg {
+  visibility: hidden;
+}
+#about dialog {
+  border: 1px solid #e1e1de;
+  width: min(490px, 92%);
+  color: var(--ink);
+  padding: 46px 34px 34px;
+  background: var(--paper);
+  border-radius: 24px;
+  box-shadow: 0 20px 80px #0001;
+}
+#about dialog::backdrop {
+  background: #12151e38;
+  backdrop-filter: blur(6px);
+}
+#about dialog .eyebrow {
+  color: var(--blue);
+  justify-content: start;
+  font-size: 13px;
+}
+#about h3 {
+  font-size: clamp(38px, 6vw, 52px);
+}
+#about dialog p {
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: #42433f;
+}
+#about #about-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 36px;
+  height: 36px;
+  font-size: 25px;
+  background: #e9e9e6;
+  border-radius: 50%;
+}
+#about #about-return {
+  margin-top: 10px;
+  height: 44px;
+  font-size: 15px;
+}
+@media (max-width: 760px) {
+  #about h2 {
+    font-size: min(8.65vw, 7.6svh);
+    line-height: 1.07;
+  }
+  #about .eyebrow {
+    font-size: 12px;
+  }
+  #about .eyebrow svg {
+    width: 17px;
+    height: 17px;
+  }
+  #about #about-board {
+    height: calc(var(--s) * 1.77);
+    margin: 3.5svh 0 3.6svh;
+  }
+  #about #about-invite {
+    left: auto;
+    right: 7%;
+    top: 79.5%;
+    padding: 14px 0 0 13px;
+  }
+  #about #about-invite span {
+    font-size: clamp(12px, 3.3vw, 15px);
+    padding: 6px 8px;
+  }
+  #about #about-invite svg {
+    width: 19px;
+    height: 20px;
+  }
+  #about .select span {
+    font-size: 12px;
+  }
+  #about #about-tools {
+    padding: 5px;
+    gap: 0;
+    flex-wrap: wrap;
+    width: min(95%, 485px);
+    bottom: 14px;
+  }
+  #about #about-tools button {
+    width: 34px;
+  }
+  #about #about-tools button[data-color] {
+    width: 27px;
+  }
+  #about #about-tools i {
+    display: none;
+  }
+  #about #about-tools button[data-act='done'] {
+    padding: 0 12px;
+  }
+  #about .more {
+    height: 47px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 470px) {
+  #about {
+    --s: 48vw;
+  }
+  #about #about-board {
+    height: calc(var(--s) * 1.86);
+  }
+  #about #about-invite {
+    top: 79%;
+    right: 9%;
+  }
+  #about #about-tools {
+    width: 285px;
+    padding: 6px 10px;
+    gap: 3px;
+  }
+  #about #about-tools i:nth-of-type(2) {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+  }
+  #about #about-tools button {
+    height: 34px;
+    width: 38px;
+  }
+  #about.drawing {
+    min-height: max(610px, 100svh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #about * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#about.drawing.grin #about-face {
+  transform: none;
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  #about #about-invite {
+    left: 67%;
+  }
+}
+@media (min-width: 471px) and (max-width: 760px) {
+  #about {
+    --s: min(43vw, 28svh);
+    padding: 20px 0;
+  }
+  #about #about-board {
+    margin-top: 2svh;
+    margin-bottom: 2svh;
+  }
+}
+@media (min-width: 761px) and (max-height: 780px) {
+  #about {
+    padding: 19px 0;
+    --s: min(35.5svh, 35vw);
+  }
+}
+@media (min-width: 471px) and (max-height: 570px) {
+  #about {
+    padding: 18px 0;
+    --s: 190px;
+  }
+  #about h2 {
+    font-size: 38px;
+  }
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+  #about {
+    cursor:
+      url('../canvas-cursor.svg') 2 2,
+      default;
+  }
+}
