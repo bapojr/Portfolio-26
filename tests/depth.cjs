@@ -43,20 +43,26 @@ async function run(browser) {
   async function snapshot() {
     return page.evaluate(() => {
       const scene = document.querySelector('.stack-scene');
-      const layers = [
-        ...scene.querySelectorAll(
-          '.stack-base,.stack-editor,.stack-layout,.stack-surface,.stack-components > .stack-part',
-        ),
-      ];
+      const layers = [...scene.querySelectorAll('.stack-plane')];
       const transforms = layers.map((el) => getComputedStyle(el).transform);
       const copy = document.querySelector('.work-project:not([inert]) .work-copy').getBoundingClientRect();
-      const intro = document.querySelector('.work-intro').getBoundingClientRect();
+      const intro = document.querySelector('.work-intro p').getBoundingClientRect();
+      const planes = transforms.map((transform) => new DOMMatrix(transform));
+      const first = planes[0], second = planes[1];
+      const gap = first.m42 - second.m42;
+      const parallel = planes.every((m, i) =>
+        m.m11 === first.m11 && m.m12 === first.m12 &&
+        m.m21 === first.m21 && m.m22 === first.m22 &&
+        m.m41 === first.m41 && Math.abs(first.m42 - m.m42 - i * gap) < 0.02);
+      const angle = (x, y) => Math.atan2(y, x) * 180 / Math.PI;
       const outside = layers.some((layer) => {
         const r = layer.getBoundingClientRect();
         return r.left < copy.right || r.top < intro.bottom || r.right > innerWidth || r.bottom > innerHeight;
       });
       return {
-        transforms,
+        transforms, parallel, gap,
+        long: angle(first.m11, first.m12),
+        short: angle(first.m21, first.m22),
         outside,
         active: document.querySelector('.work-bar [aria-current]').hash,
         overflow: document.documentElement.scrollWidth - innerWidth,
@@ -79,9 +85,12 @@ async function run(browser) {
       assert.equal(f.overflow, 0);
       assert.equal(f.outside, false);
       assert.equal(f.columns, 12);
-      assert.equal(f.transforms.length, 7);
+      assert.equal(f.transforms.length, 6);
       assert(f.transforms.every((s) => s.startsWith('matrix3d(')));
-      assert(new Set(f.transforms.map((s) => s.split(',').slice(0, 3).join())).size >= 5);
+      assert(f.parallel && f.gap > 0, 'Planes must lift at regular intervals without horizontal drift');
+      if (t >= 0.34 && t <= 0.66) {
+        assert(Math.abs(f.long + 21.64) < 2 && Math.abs(f.short - 41.06) < 2);
+      }
       assert.equal(await q('.work-preview[aria-pressed=true]').count(), 0);
       frames.push(f);
     }

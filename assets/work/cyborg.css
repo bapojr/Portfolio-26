@@ -173,7 +173,7 @@
   transform: translateY(calc(40px * (1 - var(--depth, 0)))) rotate(14deg);
   opacity: var(--depth, 0);
 }
-.stack-components .cy-dashboard {
+.stack-visual .cy-dashboard {
   --depth: var(--separation);
 }
 

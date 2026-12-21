@@ -1,27 +1,16 @@
 import { makeDetector, makeIllustration, makeReview, makeHealth } from './painters.js';
 
-// Stack bounds are [center X, center Y, width, height, rotation] in the resting artwork.
-// Depth is measured along the lift in artboard units, turn in degrees.
-// A relief inherits its parent's reveal and lifts its own local rectangle.
-// The three slots pair the main document, supporting evidence and results across projects.
+// Full-artboard sheets, back to front. Keep original asset offsets on each.
+// The background, layout grid and dimension guides are shared.
 // Publish by setting the repository-relative href and switching published to true.
 export const projects = [
   {
     id: 'ai-detector',
     stack: {
-      workspace: { name: 'Editor', layers: ['[data-f="1048"]'], bounds: [562.5, 303.5, 1125, 607, 0], opacity: 0.24 },
       parts: [
-        {
-          name: 'Marked manuscript',
-          depth: 87,
-          turn: -2,
-          layers: ['.cover-1358'],
-          relief: { name: 'Lens', layers: ['.cover-1381'], rect: [307, 362, 438, 436], depth: 94, turn: 4 },
-          bounds: [474, 486, 845, 826, 0],
-          expandedWidth: 694,
-        },
-        { name: 'Document estimate', depth: 168, turn: 3, layers: ['.cover-1410'], bounds: [1080, 345, 562, 420, 0], shift: 60 },
-        { name: 'Highlight verdict', depth: 220, turn: -3, layers: ['.cover-1419'], bounds: [1080, 635, 562, 110, 0], shift: 3 },
+        { name: 'Manuscript', layers: ['.cover-1358'] },
+        { name: 'AI report', layers: ['.cover-1410', '.cover-1419'] },
+        { name: 'Lens', layers: ['.cover-1381'] },
       ],
     },
     title: 'AI Detector',
@@ -39,19 +28,10 @@ export const projects = [
   {
     id: 'ai-illustrate',
     stack: {
-      workspace: { name: 'Canvas', layers: ['[data-i="1126"]'], bounds: [496.5, 310, 993, 620, 0] },
       parts: [
-        {
-          name: 'Scientific plate',
-          depth: 86,
-          turn: 1,
-          layers: ['.cover-1422'],
-          relief: { name: 'Cutaway', layers: ['.cover-1432', '.cover-1433', '.cover-1438'], rect: [232, 269, 470, 493], depth: 85, turn: -4 },
-          bounds: [448, 453, 714, 782, 0],
-          expandedWidth: 624,
-        },
-        { name: 'Selected references', depth: 145, turn: -3, layers: ['.cover-1440'], bounds: [1080, 276, 492, 258, 0] },
-        { name: 'Prompt and style', depth: 208, turn: 4, layers: ['.cover-1449'], bounds: [1056, 605, 616, 264, 0], shift: -39 },
+        { name: 'Poster', layers: ['.cover-1422'] },
+        { name: 'Controls', layers: ['.cover-1440', '.cover-1449'] },
+        { name: 'Cutaway', layers: ['.cover-1432', '.cover-1433', '.cover-1438'] },
       ],
     },
     title: 'AI Illustrate',
@@ -78,19 +58,10 @@ export const projects = [
     artwork: () => import('./cyborg.js'),
     duration: 3080,
     stack: {
-      workspace: { name: 'Cyborg home', layers: ['.cy-workspace'], bounds: [720, 450, 1440, 900, 0], opacity: 0.26 },
       parts: [
-        { name: 'Timeline', depth: 103, turn: -3, layers: ['.cy-dashboard'], bounds: [398, 450, 635, 706.197, -4], expandedWidth: 608 },
-        {
-          name: 'Age & biomarkers',
-          depth: 148,
-          turn: 2,
-          layers: ['.cy-age'],
-          relief: { layers: ['.cy-bio'], rect: [759.5, 308.05, 607, 223.89], depth: 32, turn: 3 },
-          bounds: [1063, 312.74, 607, 438.48, 0],
-          shift: 34,
-        },
-        { name: 'Glucose', depth: 207, turn: -2, layers: ['.cy-glucose'], bounds: [1063, 683, 607, 244.79, 0], shift: 5 },
+        { name: 'Dashboard', layers: ['.cy-dashboard'] },
+        { name: 'Lab cards', layers: ['.cy-bio', '.cy-glucose'] },
+        { name: 'Bio age', layers: ['.cy-age'] },
       ],
     },
     href: null,
@@ -99,12 +70,15 @@ export const projects = [
   {
     id: 'evidence-review',
     stack: {
-      connector: { layers: ['.cover-1505', '.cover-1506', '.cover-1507'], start: [505, 616], end: [810, 425] },
-      workspace: { name: 'Review', layers: ['.enlarged'], bounds: [602, 361, 1204, 722, 0], opacity: 0.45 },
+      connector: {
+        layers: ['.cover-1505', '.cover-1506', '.cover-1507'],
+        start: { plane: 0, x: 505 },
+        end: { plane: 2, x: 810 },
+      },
       parts: [
-        { name: 'Highlighted claim', depth: 82, turn: -3, layers: ['.cover-1475'], bounds: [442, 470, 748, 738, 0], expandedWidth: 696 },
-        { name: 'Source excerpt', depth: 151, turn: 3, layers: ['.cover-1493'], bounds: [1064, 366, 558, 594, 0], shift: 136 },
-        { name: 'Verification', depth: 216, turn: -2, layers: ['.cover-1508'], bounds: [1039, 680, 646, 266, 0], shift: 116 },
+        { name: 'Claim', layers: ['.cover-1475'] },
+        { name: 'Verdict', layers: ['.cover-1508'] },
+        { name: 'Source', layers: ['.cover-1493'] },
       ],
     },
     title: 'Evidence Review',
@@ -122,29 +96,11 @@ export const projects = [
   {
     id: 'health-checks',
     stack: {
-      workspace: { name: 'Document', layers: ['.hc-draft', '.hc-edit'], bounds: [634, 356, 1268, 712, 0], opacity: 0.38 },
       parts: [
-        { name: 'Tabbed folder', depth: 86, turn: -3, layers: ['.cover-1530'], bounds: [500, 450, 842, 719, 0] },
-        {
-          name: 'Document Health Check',
-          depth: 190,
-          turn: 0,
-          layers: ['.cover-1552'],
-          bounds: [958, 301, 792, 158, 0],
-          expandedWidth: 552,
-          shift: 105,
-          slice: 'top',
-        },
-        {
-          name: 'Check results',
-          depth: 190,
-          turn: 0,
-          layers: ['.cover-1552'],
-          bounds: [958, 532, 792, 304, 0],
-          expandedWidth: 552,
-          shift: -211,
-          slice: 'bottom',
-        },
+        { name: 'Folder', layers: ['.cover-1530'] },
+        // The exported drawer has a natural seam at y = 380.
+        { name: 'Checks', layers: ['.cover-1552'], slice: 'inset(380px 0 0)' },
+        { name: 'Report', layers: ['.cover-1552'], slice: 'inset(0 0 520px)' },
       ],
     },
     title: 'Health Checks',

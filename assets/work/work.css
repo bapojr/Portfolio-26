@@ -367,107 +367,102 @@ a.work-action:hover {
   isolation: isolate;
   --edge: #285bff;
 }
-.stack-base, .stack-fill, .stack-crop, .stack-editor, .stack-layout, .stack-components,
-.stack-columns, .stack-window, .stack-mask, .stack-editor .stack-part {
+.stack-plane, .stack-content, .stack-frame, .stack-fill, .stack-mask, .stack-bridge {
   position: absolute;
   inset: 0;
+  transform-origin: 0 0;
 }
-.stack-base, .stack-crop, .stack-fill {
-  border-radius: 24px;
+.stack-content, .stack-frame {
+  border-radius: 26px;
+}
+.stack-content {
+  overflow: hidden;
 }
 .stack-base {
+  border-radius: 26px;
   box-shadow: 0 30px 68px -30px #24375845, 0 7px 18px -6px #1f274711;
 }
-.stack-columns {
-  display: grid;
-}
-.stack-part {
-  position: absolute;
-  left: 0;
-  top: 0;
-  backface-visibility: hidden;
-}
-.stack-part, .stack-window {
-  border-radius: 21px;
-}
-.stack-window {
-  overflow: hidden;
-  background: white;
-}
-.stack-editor .stack-part {
-  box-shadow: 0 20px 48px -8px #23304d28;
-}
-.stack-editor .world > div,
-.stack-editor .ev :is(.topline, .reading) {
-  opacity: 1 !important;
-  transform: none !important;
-  box-shadow: none !important;
-}
-.stack-editor .hc > .hc-edit {
-  left: 648px;
-}
-/* Keep the native card shadows until the planes separate. */
-.stack-components .stack-window {
-  overflow: visible;
-  background: none;
-}
-.stack-components .stack-mask {
-  border-radius: inherit;
-}
-.stack-frame {
+.stack-base::before {
+  content: '';
   position: absolute;
   inset: 0;
-  border: 2.6px solid var(--edge);
+  border-radius: inherit;
+  box-shadow: -55px 96px 142px 12px #15141c54;
+  opacity: var(--separation);
 }
-.stack-surface > .stack-frame {
-  border-color: #436effb8;
+.stack-base .stack-content {
+  background: #f7f6f3;
 }
-.stack-components .stack-part > .stack-frame, .stack-scene > .stack-frame {
-  inset: -6px;
+.stack-fill {
+  background-size: cover;
 }
-.stack-frame i {
+.stack-base .stack-content::after {
+  content: '';
   position: absolute;
-  width: 17px;
-  height: 17px;
-  background: white;
-  border: 2.5px solid var(--edge);
-  left: -8px;
-  top: -8px;
+  inset: 0;
+  background: #fafaf8;
+  opacity: calc(.74 * var(--separation));
 }
-.stack-frame i:nth-child(2), .stack-frame i:nth-child(3) {
-  left: auto;
-  right: -8px;
+.stack-layout .stack-content {
+  display: grid;
+  opacity: var(--separation);
 }
-.stack-frame i:nth-child(3), .stack-frame i:nth-child(4) {
-  top: auto;
-  bottom: -8px;
+.stack-column {
+  background: rgba(255, 32, 48, .058);
 }
-.stack-frame span:not(:empty) {
+.stack-frame {
+  border: 2px solid rgb(40 91 255 / 43%);
+  opacity: var(--labels);
+}
+.stack-interface .stack-frame {
+  border-color: rgb(40 91 255 / 82%);
+}
+.stack-label {
   position: absolute;
-  left: -3px;
-  bottom: -62px;
-  border-radius: 0 0 6px 6px;
-  padding: 0 14px;
+  right: calc(100% + 276px);
+  bottom: 238px;
+  padding: 0 12px;
+  border-radius: 5px;
   white-space: nowrap;
-  font: 32px/59px var(--font-mono);
+  font: 500 22px/39px var(--font-mono);
   color: white;
   background: var(--edge);
 }
-.stack-components .stack-part .stack-frame span {
-  font-size: 30px;
-  line-height: 51px;
-  top: -54px;
-  bottom: auto;
-  border-radius: 6px 6px 0 0;
+.stack-label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 270px;
+  border-top: 1.5px solid var(--edge);
+  opacity: .42;
+}
+.stack-interface .stack-label {
+  background: var(--ink);
+}
+.stack-guides .stack-content {
+  opacity: var(--labels);
+}
+.stack-inset {
+  position: absolute;
+  inset-block: 0;
+  border-left: 2px dashed #ec48634d;
+}
+.stack-measure {
+  position: absolute;
+  top: 17%;
+  transform: translateX(-50%);
+  padding: 0 9px;
+  border-radius: 6px;
+  background: #ee5073;
+  color: white;
+  font: 500 19px/31px var(--font-mono);
 }
 .stack-blade {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-  transform: translateX(-50%);
-  background: #2056ff;
-  box-shadow: 0 0 14px #285bffab, 0 0 0 1px #ffffffc4;
+  inset: 0 auto 0 -1.5px;
+  width: 3px;
+  background: var(--edge);
 }
 .stack-blade::before, .stack-blade::after {
   content: '';
@@ -475,47 +470,15 @@ a.work-action:hover {
   left: 50%;
   top: 0;
   transform: translate(-50%, -50%);
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   background: white;
-  border: 3px solid #3265ff;
+  border: 2px solid var(--edge);
 }
 .stack-blade::after {
   top: 100%;
 }
-
-/* Local matrices are projected from the scene's top-left origin. */
-.stack-base, .stack-editor, .stack-layout, .stack-surface, .stack-components > .stack-part,
-.stack-bridge, .stack-origin {
-  transform-origin: 0 0;
-}
-.stack-surface, .stack-bridge, .stack-origin {
-  position: absolute;
-  inset: 0;
-}
 .stack-bridge img {
   position: absolute;
   max-width: none;
-}
-.stack-detail {
-  position: absolute;
-}
-.stack-components .stack-detail > .stack-frame {
-  border-width: 2px;
-}
-.stack-components .stack-detail .stack-frame span {
-  font-size: 24px;
-  line-height: 38px;
-  top: -40px;
-}
-
-.stack-components .stack-part .stack-result span {
-  top: auto;
-  bottom: -54px;
-  border-radius: 0 0 6px 6px;
-}
-.stack-origin .cy-bio {
-  position: absolute;
-  inset: 0 auto auto 0;
-  transform-origin: 0 0;
 }
