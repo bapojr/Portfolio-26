@@ -90,9 +90,17 @@ export function mountCover(button, world, id, demo) {
     return image;
   });
   button.append(cover);
+  let lastDepth = 0;
   return (depth, time, returning) => {
     const cue = cues(time, returning);
     const edge = cue(id === 'evidence-review' ? 695 : 510, 1110, 330, 860);
+    // Narrow layouts retain native scrolling. Lift only independent surfaces
+    // and leave the linked evidence and selected anatomy together.
+    const amount = depth * (1 - cue(0, 450, 790, 1140));
+    if (amount !== lastDepth) {
+      lastDepth = amount;
+      cover.style.setProperty('--lift', amount);
+    }
     if (edge < 1) focus[id](layers, cue);
     cover.style.clipPath = edge ? `inset(0 0 0 ${100 * edge}%)` : 'none';
     world.style.clipPath = edge === 1 ? 'none' : `inset(0 ${100 * (1 - edge)}% 0 0)`;

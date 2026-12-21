@@ -57,12 +57,17 @@ class PortfolioFooter extends HTMLElement {
         <div class="ft-label"><span>[06]</span> GET IN TOUCH</div>
         <div class="ft-intro">
           <h2 data-cursor="footer.heading">Let's make<i class="heading-accent wave" aria-hidden="true">
-            <svg viewBox="0 0 76 78" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <svg viewBox="0 0 120 120" class="heading-ink">
               <g class="palm">
-                <path fill="#ffcc83" d="M27 65C17 57 16 46 8 39 4 34 9 29 15 32L24 39 13 17C10 10 18 8 21 13L32 32 25 10C23 3 32 1 34 8L41 29 39 10C38 3 47 3 48 10L51 32 54 19C56 13 63 15 63 21L61 45C60 57 56 66 47 69Q37 73 27 65Z"/>
-                <path d="M24 39Q37 39 40 52M44 62Q51 59 52 53" stroke-width="2.5"/>
+                <path class="cutout" d="M37 94C28 83 24 68 11 56 2 47 13 38 23 45L37 58 21 23C17 12 30 8 35 18L50 46 43 16C40 5 55 2 58 13L66 42 65 19C64 9 78 8 79 19L82 46 88 30C92 20 105 25 102 35L97 61C96 88 85 105 66 109 56 111 45 105 37 94Z"/>
+                <path fill="#ffcd52" stroke="none" d="M37 94C28 83 24 68 11 56 2 47 13 38 23 45L37 58 21 23C17 12 30 8 35 18L50 46 43 16C40 5 55 2 58 13L66 42 65 19C64 9 78 8 79 19L82 46 88 30C92 20 105 25 102 35L97 61C96 88 85 105 66 109 56 111 45 105 37 94Z"/>
+                <path fill="#f89b48" stroke="none" d="M13 54Q25 55 41 82C56 108 83 103 94 68Q88 117 56 107C32 98 30 71 13 54ZM29 31Q41 49 50 46L37 58ZM57 30L66 42 64 22 70 46 60 49ZM78 31L82 46 75 50Z"/>
+                <path fill="none" d="M37 94C28 83 24 68 11 56 2 47 13 38 23 45L37 58 21 23C17 12 30 8 35 18L50 46 43 16C40 5 55 2 58 13L66 42 65 19C64 9 78 8 79 19L82 46 88 30C92 20 105 25 102 35L97 61C96 88 85 105 66 109 56 111 45 105 37 94Z"/>
+                <path fill="none" stroke-width="3.2" d="M37 58Q54 56 61 78M75 85Q83 80 84 70M48 53L54 50M81 54L86 56"/>
+                <path stroke="#fff0b3" stroke-width="4.8" d="M50 15L54 29M28 22L32 30M15 50L20 53"/>
               </g>
-              <path d="M4 18Q4 11 10 6M68 49Q69 43 72 40" stroke="#305aff"/>
+              <path class="cutout" d="M7 34Q3 22 9 14M105 80Q111 74 112 63"/>
+              <path fill="none" d="M7 34Q3 22 9 14M105 80Q111 74 112 63"/>
             </svg>
           </i><br><span>something happen.${frame}</span></h2>
           <div class="ft-contact">

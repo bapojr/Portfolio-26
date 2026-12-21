@@ -339,7 +339,8 @@ a.work-action:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.work-project:target, .work-stop:target, #selected-work:target) {
+  /* Pinned project links go straight to their stop, skipping intermediate demos. */
+  html:has(.work-project:target, #selected-work:target) {
     scroll-behavior: smooth;
   }
 }
@@ -418,7 +419,7 @@ a.work-action:hover {
   inset: 0;
   border: 2.6px solid var(--edge);
 }
-.stack-components > .stack-frame {
+.stack-surface > .stack-frame {
   border-color: #436effb8;
 }
 .stack-components .stack-part > .stack-frame, .stack-scene > .stack-frame {
@@ -448,12 +449,12 @@ a.work-action:hover {
   border-radius: 0 0 6px 6px;
   padding: 0 14px;
   white-space: nowrap;
-  font: 30px/59px var(--font-mono);
+  font: 32px/59px var(--font-mono);
   color: white;
   background: var(--edge);
 }
 .stack-components .stack-part .stack-frame span {
-  font-size: 28px;
+  font-size: 30px;
   line-height: 51px;
   top: -54px;
   bottom: auto;
@@ -481,4 +482,40 @@ a.work-action:hover {
 }
 .stack-blade::after {
   top: 100%;
+}
+
+/* Local matrices are projected from the scene's top-left origin. */
+.stack-base, .stack-editor, .stack-layout, .stack-surface, .stack-components > .stack-part,
+.stack-bridge, .stack-origin {
+  transform-origin: 0 0;
+}
+.stack-surface, .stack-bridge, .stack-origin {
+  position: absolute;
+  inset: 0;
+}
+.stack-bridge img {
+  position: absolute;
+  max-width: none;
+}
+.stack-detail {
+  position: absolute;
+}
+.stack-components .stack-detail > .stack-frame {
+  border-width: 2px;
+}
+.stack-components .stack-detail .stack-frame span {
+  font-size: 24px;
+  line-height: 38px;
+  top: -40px;
+}
+
+.stack-components .stack-part .stack-result span {
+  top: auto;
+  bottom: -54px;
+  border-radius: 0 0 6px 6px;
+}
+.stack-origin .cy-bio {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
 }

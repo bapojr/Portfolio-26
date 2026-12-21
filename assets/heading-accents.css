@@ -67,3 +67,18 @@
   0%, 35%, 85%, 100% { transform: scaleY(1); }
   54% { transform: scaleY(.08); }
 }
+
+.heading-ink {
+  overflow: visible;
+  stroke: #252331;
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(.025em .045em 0 #262331);
+}
+.heading-ink .cutout {
+  fill: none;
+  stroke: #fff7e7;
+  stroke-width: 15;
+}
+.boards .heading-ink { stroke-width: 5; }

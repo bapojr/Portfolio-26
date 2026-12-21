@@ -921,3 +921,20 @@
 .hc .hc-line:nth-child(5) b {
   font-weight: 500;
 }
+
+/* Only the in-flow preview gets this compact lift. The pinned stack owns
+   its own projection, and the hover painter retains the transform property. */
+@media (prefers-reduced-motion: no-preference) {
+  #selected-work:not([data-pinned]) .work-preview .direction-cover {
+    --lift: 0;
+    perspective: 3000px;
+  }
+  #selected-work:not([data-pinned]) .work-preview .direction-cover :is(.cover-1381, .cover-1440, .cover-1508, .cover-1552) {
+    translate: 0 calc(-32px * var(--lift)) calc(52px * var(--lift));
+    rotate: 1 0 -0.35 calc(10deg * var(--lift));
+  }
+  #selected-work:not([data-pinned]) .work-preview .direction-cover :is(.cover-1410, .cover-1419, .cover-1449) {
+    translate: 0 calc(24px * var(--lift)) calc(35px * var(--lift));
+    rotate: 1 0 0.4 calc(8deg * var(--lift));
+  }
+}
