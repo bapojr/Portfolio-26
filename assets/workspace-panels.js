@@ -1,3 +1,4 @@
+import { controls, clamp } from './hero-geometry.js';
 import { isCurrentPage } from './site-config.js';
 
 const icons = {
@@ -220,9 +221,6 @@ function createDesignPanel() {
     ['Width', 'W', 'width'], ['Height', 'H', 'height'],
   ].map(([label, badge, key]) => [key, field(geometryFields, label, badge, key)]);
   const angle = field(geometryFields, 'Rotation', '∠', 'rotation');
-  const edit = button('panel-edit', 'Edit text');
-  let editTarget;
-  edit.addEventListener('click', () => editTarget.dispatchEvent(new CustomEvent('edit-layer', { bubbles: true })));
   const leading = field(textFields, 'Line height', '↕', 'leading');
   const family = field(textFields, 'Typeface', 'Ff', 'font');
   const weight = field(textFields, 'Weight', '', 'weight');
@@ -236,7 +234,7 @@ function createDesignPanel() {
   const rgb = element('span', '');
   colour.append(swatch, rgb);
 
-  geometry.append(name, geometryFields, edit);
+  geometry.append(name, geometryFields);
   text.append(textFields);
   fill.append(fillFields);
   panel.append(header, geometry, text, fill);
@@ -247,8 +245,7 @@ function createDesignPanel() {
     const style = getComputedStyle(layer.text ?? layer.element);
     const rotation = getComputedStyle(layer.element).rotate;
     angle.textContent = rotation === 'none' ? '0°' : rotation.replace('deg', '°');
-    edit.hidden = text.hidden = !layer.text;
-    editTarget = layer.control;
+    text.hidden = !layer.text;
     leading.textContent = parseFloat(style.lineHeight).toFixed(1) + 'px';
     const fontSize = parseFloat(style.fontSize);
     family.textContent = style.fontFamily.split(',')[0].replace(/["']/g, '');
@@ -290,7 +287,10 @@ export function createWorkspacePanels(workspace, canvas, navigation, board, sele
     sidebar.panel.setAttribute('aria-hidden', !showSidebar);
     design.panel.toggleAttribute('data-open', showDesign);
     design.panel.inert = !showDesign;
-    if (showDesign) design.update(selected);
+    if (showDesign) {
+      design.update(selected);
+      positionInspector(workspace, design.panel, selected);
+    }
   }
 
   board.sideToggle.addEventListener('click', () => {
@@ -310,13 +310,14 @@ export function createWorkspacePanels(workspace, canvas, navigation, board, sele
     designWanted = false;
     front = 'layers';
     render();
-    if (sidebarOpen) sidebar.close.focus({ preventScroll: true });
-    else selectionState?.selected?.control.focus({ preventScroll: true });
+    const target = sidebarOpen ? sidebar.close : selectionState?.selected?.control;
+    selection.select(null);
+    target?.focus({ preventScroll: true });
   });
 
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) {
-      sidebarOpen = designWanted = false;
+      sidebarOpen = false;
       selection.hover(null, 'layers');
       render();
     }
@@ -338,4 +339,51 @@ export function createWorkspacePanels(workspace, canvas, navigation, board, sele
     render();
     if (focusDesign && !design.panel.inert) design.close.focus({ preventScroll: true });
   });
+}
+
+// Prefer the content-grid corner. A dragged selection can displace the
+// inspector to the opposite side without moving the canvas or its controls.
+function positionInspector(root, panel, selected) {
+  const frame = root.getBoundingClientRect(),
+    w = panel.offsetWidth,
+    h = panel.offsetHeight;
+  const xInset = Math.max(12, Math.min(innerWidth * 0.075, (innerWidth - w) / 2));
+  const canvas = root.querySelector('.canvas').getBoundingClientRect();
+  const right = frame.right - xInset - w,
+    left = canvas.left + xInset;
+  const top = Math.max(10, canvas.top + 12);
+  const bottom = Math.max(top, frame.bottom - h - 24);
+  const bar = root.querySelector('[data-toolbar]').getBoundingClientRect();
+  const b = selected.overlay.getBoundingClientRect();
+  const avoid = controls(root);
+  const others = [...root.querySelectorAll('.hero > .canvas-layer')].map((el) => el.getBoundingClientRect());
+  const overlap = (x, y, r, gap) =>
+    Math.max(0, Math.min(x + w, r.right + gap) - Math.max(x, r.left - gap)) *
+    Math.max(0, Math.min(y + h, r.bottom + gap) - Math.max(y, r.top - gap));
+  const xs = [right, left, frame.right - w - 12, canvas.left + 10, (frame.width - w) / 2];
+  const ys = [
+    Math.min(bottom, innerHeight - h - 8),
+    bottom,
+    bar.top - h - 12,
+    b.top - h - 32,
+    b.bottom + 34,
+    top + 70,
+    top,
+  ];
+  let best = Infinity;
+  for (const a of xs)
+    for (const c of ys) {
+      const x = clamp(a, canvas.left + 6, frame.right - w - 8),
+        y = clamp(c, top, bottom);
+      const cost =
+        overlap(x, y, b, 18) * 1000 +
+        Math.max(0, y + h - innerHeight) * w * 5 +
+        avoid.reduce((sum, r) => sum + overlap(x, y, r, 7) * 100, 0) +
+        others.reduce((sum, r) => sum + overlap(x, y, r, 6), 0);
+      if (cost >= best) continue;
+      best = cost;
+      panel.style.left = Math.round(x - frame.left) + 'px';
+      panel.style.top = Math.round(y - frame.top) + 'px';
+      if (!cost) return;
+    }
 }

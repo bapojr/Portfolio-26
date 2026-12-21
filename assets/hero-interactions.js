@@ -1,12 +1,16 @@
 import { createHeroMotion } from './hero-motion.js';
 
-const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+import { boundedOffset, connectPortrait } from './hero-geometry.js';
 const limits = { 'hero-name': 36, designation: 32, introduction: 220 };
 
 export function connectHero(workspace, selection, toolbar) {
   const surface = workspace.querySelector('.canvas-surface');
   const originals = selection.layers;
   for (const layer of originals) layer.original = layer.text?.textContent;
+  const name = originals.find((l) => l.id === 'hero-name');
+  const role = originals.find((l) => l.id === 'designation');
+  const group = (l) => (l === role ? name : l);
+  connectPortrait(workspace, selection);
   let editing,
     drag,
     held = new Set();
@@ -21,10 +25,11 @@ export function connectHero(workspace, selection, toolbar) {
   function move(layer, x, y) {
     layer.offset = { x, y };
     layer.element.style.translate = x || y ? `${x}px ${y}px` : '';
+    if (layer === name) role.element.style.translate = layer.element.style.translate;
   }
   function restore(layer) {
     if (editing?.layer === layer || drag?.layer === layer) return;
-    move(layer, 0, 0);
+    if (layer !== role) move(layer, 0, 0);
     if (layer.text) {
       layer.text.textContent = layer.original;
       layer.text.style.removeProperty('font-size');
@@ -32,7 +37,14 @@ export function connectHero(workspace, selection, toolbar) {
     }
     selection.refresh();
   }
-  const motion = createHeroMotion(workspace, selection, originals, restore, move);
+  const motion = createHeroMotion(
+    workspace,
+    selection,
+    originals,
+    restore,
+    move,
+    () => !!(held.size || editing || drag),
+  );
   function schedule() {
     if (!held.size && !editing && !drag) motion.schedule();
   }
@@ -41,13 +53,13 @@ export function connectHero(workspace, selection, toolbar) {
       area = surface.getBoundingClientRect();
     const left = r.left - area.left - layer.offset.x,
       top = r.top - area.top - layer.offset.y;
-    const dx = clamp(x, 8 - left, area.width - r.width - 8 - left);
-    const dy = clamp(y, 30 - top, area.height - r.height - 32 - top);
+    const { x: dx, y: dy } = boundedOffset(surface, layer, x, y);
     if (guide) {
       guides[0].hidden = Math.abs(left + dx + (r.width - area.width) / 2) > 5;
       guides[1].hidden = Math.abs(top + dy + (r.height - area.height) / 2) > 5;
     }
     move(layer, dx, dy);
+    motion.changed(layer);
     selection.refresh();
   }
   function fit(layer) {
@@ -61,7 +73,10 @@ export function connectHero(workspace, selection, toolbar) {
         text.style.fontSize =
           (parseFloat(getComputedStyle(text).fontSize) * available) / text.scrollWidth + 'px';
     }
-    constrain(layer, layer.offset.x, layer.offset.y);
+    if (layer === role) {
+      motion.changed(layer);
+      selection.refresh();
+    } else constrain(layer, layer.offset.x, layer.offset.y);
   }
   function finish(cancel = false) {
     if (!editing) return;
@@ -136,7 +151,7 @@ export function connectHero(workspace, selection, toolbar) {
     text.addEventListener('compositionend', change);
   }
   surface.addEventListener('dblclick', (e) => begin(selection.at(e.target)));
-  surface.addEventListener('edit-layer', (e) => begin(selection.at(e.target)));
+
   function history(layer, from) {
     if (layer.original !== undefined || layer.id === 'portrait') return;
     const to = layer.offset;
@@ -154,26 +169,30 @@ export function connectHero(workspace, selection, toolbar) {
       begin(layer);
     } else if (e.key.startsWith('Arrow')) {
       e.preventDefault();
-      selection.select(layer.id, 'keyboard');
+      const target = group(layer);
+      selection.select(target.id, 'keyboard');
       const step = e.shiftKey ? 10 : 1;
-      const from = layer.offset;
+      const from = target.offset;
       constrain(
-        layer,
+        target,
         from.x + step * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft')),
         from.y + step * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp')),
       );
-      history(layer, from);
+      history(target, from);
+      schedule();
     }
   });
 
   surface.addEventListener('pointerdown', (e) => {
-    const layer = selection.at(e.target);
+    if (e.target.closest('[data-canvas-control]')) return;
+    const hit = selection.at(e.target);
+    const layer = group(hit);
     if (!layer || selection.tool !== 'select' || drag || e.button !== 0 || !e.isPrimary || editing) return;
     // First touch selects without consuming vertical swipes. A selected layer
     // opts in to dragging on the next gesture via touch-action.
-    if (e.pointerType === 'touch' && layer.id !== selection.selected?.id) return;
-    drag = { layer, from: layer.offset, x: e.clientX, y: e.clientY, id: e.pointerId, moving: false };
-    layer.element.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'touch' && layer !== group(selection.selected)) return;
+    drag = { layer, hit, from: layer.offset, x: e.clientX, y: e.clientY, id: e.pointerId, moving: false };
+    hit.element.setPointerCapture(e.pointerId);
   });
   surface.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -188,11 +207,22 @@ export function connectHero(workspace, selection, toolbar) {
     }
     constrain(layer, from.x + dx, from.y + dy, true);
   });
+  let lastTap;
+  surface.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch' || drag?.moving) return;
+    const layer = selection.at(e.target);
+    if (!layer?.text || selection.tool !== 'select') return;
+    const now = performance.now();
+    if (lastTap?.layer === layer && now - lastTap.time < 420) {
+      begin(layer);
+      lastTap = null;
+    } else lastTap = { layer, time: now };
+  });
   function end(e) {
     if (!drag || (e && drag.id !== e.pointerId)) return;
-    const { layer, moving, from, id } = drag;
+    const { layer, hit, moving, from, id } = drag;
     drag = null;
-    if (layer.element.hasPointerCapture(id)) layer.element.releasePointerCapture(id);
+    if (hit.element.hasPointerCapture(id)) hit.element.releasePointerCapture(id);
     layer.element.removeAttribute('data-dragging');
     guides.forEach((el) => (el.hidden = true));
     if (moving) history(layer, from);
@@ -236,6 +266,7 @@ export function connectHero(workspace, selection, toolbar) {
     schedule();
   });
   return () => {
+    if (drag) end();
     for (const layer of selection.layers) {
       const { x, y } = layer.offset;
       if (layer.text && layer.element.hasAttribute('data-altered')) fit(layer);

@@ -15,7 +15,7 @@ export function createHero(canvas, onFontLayout) {
   const photo = live.querySelector('.hero__portrait');
   const surface = hero.parentElement;
   const workspace = canvas.closest('.workspace');
-  const contact = workspace.querySelector('.nav-group--contact');
+  const toolbar = workspace.querySelector('[data-toolbar]');
   const name = hero.querySelector('.hero__name');
   const intro = hero.querySelector('.hero__introduction');
   const title = name.querySelector('.hero__heading');
@@ -56,9 +56,9 @@ export function createHero(canvas, onFontLayout) {
     const height = canvas.clientHeight;
     const heroHeight = hero.getBoundingClientRect().height;
     const halfName = name.getBoundingClientRect().height / 2;
-    const topLimit = canvas.clientWidth <= 359 ? 174 : 146;
-    const bottomClearance = 110;
-    const top = Math.max(topLimit, Math.min(height - heroHeight - bottomClearance, height * 0.36 - halfName));
+    const topLimit = innerWidth <= 375 ? 178 : 146;
+    const bottomClearance = 212;
+    const top = Math.max(topLimit, Math.min(height - heroHeight - bottomClearance, height * 0.32 - halfName));
     const frameTop = nameInk.top - name.getBoundingClientRect().top - padding;
     hero.style.setProperty('--hero-top', top + 'px');
     live.style.cssText = hero.style.cssText;
@@ -78,19 +78,16 @@ export function createHero(canvas, onFontLayout) {
     }
     role.style.left = nameInk.left - base.left - padding + 'px';
     role.style.bottom = heroHeight - frameTop + 5 + 'px';
-    const compact = canvas.clientWidth < 700;
-    const portraitHeight = Math.max(
-      46,
-      Math.min(compact ? 98 : 152, top - (innerWidth <= 375 ? 173 : compact ? 109 : 38)),
+    // The instant print sits between the copy and the toolbar. Measure the
+    // available space so the caption and the tilted edges stay clear of both.
+    const gap = toolbar.getBoundingClientRect().top - base.bottom;
+    const width = Math.max(
+      76,
+      Math.min(160, innerWidth < 560 ? canvas.clientWidth - 275 : base.width * 0.32, (gap - 38) * 0.98),
     );
-    photo.style.height = portraitHeight + 'px';
-    photo.style.bottom = heroHeight + 17 + 'px';
-    const nav = contact.getBoundingClientRect();
-    const clearance = base.top - portraitHeight - 24 < nav.bottom ? nav.left - base.left - 16 : base.width;
-    photo.style.left =
-      Math.min(clearance - portraitHeight * 0.9, base.width * (compact ? 0.71 : 0.69)) + 'px';
-    const gap = workspace.getBoundingClientRect().bottom - (base.top + heroHeight);
-    workspace.style.setProperty('--below-hero', gap + 'px');
+    photo.style.width = width + 'px';
+    photo.style.left = (innerWidth < 560 ? 6 : Math.max(12, base.width * 0.28 - width / 2)) + 'px';
+    photo.style.top = heroHeight + Math.max(22, (gap - width * 0.91) * 0.48) + 'px';
     surface.style.setProperty('--hero-scroll-extent', Math.ceil(top + heroHeight + bottomClearance) + 'px');
   }
 

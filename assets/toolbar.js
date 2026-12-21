@@ -133,6 +133,14 @@ export function createToolbar(container, canvas, selection) {
     canvas.style.setProperty('--stamp-cursor', stampCursor(stamp));
   }
 
+  // A stamp selected before its PNG has decoded starts with the fallback cursor.
+  for (const [, id] of stickers) {
+    const image = sticker(id);
+    if (!image.complete) image.addEventListener('load', () => {
+      if (tool === 'stamp' && stamp === id) updateStampCursor();
+    }, { once: true });
+  }
+
   function setTool(nextTool) {
     endInteraction(true);
     tool = nextTool;

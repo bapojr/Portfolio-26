@@ -6,6 +6,18 @@
     <meta name="description" content="Sushrut Baporikar’s product design portfolio.">
     <meta name="theme-color" content="#ECECE8">
     <title>Sushrut Baporikar · Portfolio</title>
+    <script>
+      // Only the initial document load can claim this entrance. Let the semantic
+      // fallback paint if modules fail, input arrives early or the browser restores scroll.
+      if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const page = document.documentElement;
+        page.setAttribute('data-hero-boot', '');
+        const release = () => page.removeAttribute('data-hero-boot');
+        for (const type of ['scroll', 'pointerdown', 'keydown', 'wheel', 'pagehide'])
+          window.addEventListener(type, release, { once: true, passive: true, capture: true });
+        setTimeout(release, 3500);
+      }
+    </script>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="./fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="./assets/workspace.css">
@@ -29,6 +41,10 @@
   <body>
     <main>
       <section class="workspace" aria-label="Portfolio workspace">
+        <aside id="portrait-comment" aria-hidden="true">
+          <strong>Sushrut</strong>
+          Hi, I’m Sushrut. I built this little corner of the internet.
+        </aside>
         <div class="ruler-corner" aria-hidden="true"></div>
         <div class="ruler ruler--horizontal" data-ruler="x" aria-hidden="true"></div>
         <div class="ruler ruler--vertical" data-ruler="y" aria-hidden="true"></div>
@@ -44,7 +60,13 @@
                 <p class="hero__designation" data-layer-text>Product Designer</p>
               </div>
               <div class="hero__portrait canvas-layer" data-canvas-layer="portrait" data-layer-label="Portrait" data-layer-type="image" data-layer-parent="home">
-                <img src="./assets/hero-portrait.svg" alt="Illustrated portrait placeholder" draggable="false">
+                <img src="./assets/hero-portrait.svg" alt="Personal photo placeholder" draggable="false">
+                <span class="portrait-caption">portrait.jpg</span>
+                <button class="portrait-pin" type="button" aria-label="Comment by Sushrut" aria-expanded="false" aria-controls="portrait-comment" data-canvas-control>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M4 19.5V11a8 8 0 1 1 8 8H4Z"/><path d="M8 10h8m-8 4h5"/>
+                  </svg>
+                </button>
               </div>
               <div id="hero-introduction" class="hero__introduction canvas-layer" data-canvas-layer="introduction" data-layer-label="Introduction" data-layer-type="text" data-layer-parent="home">
                 <p data-layer-text>I enjoy solving complex problems, exploring new possibilities, and designing and building thoughtful digital products that make people's lives easier.</p>

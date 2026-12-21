@@ -13,8 +13,12 @@ The homepage uses one canvas selection controller. It tracks the active toolbar 
 ## Hero interactions
 
 - `assets/hero.js` measures a hidden copy of the original typography after font and size changes. Each visible layer has an independent temporary translation relative to that layout.
-- `assets/hero-interactions.js` manages pointer capture, keyboard nudging and plain text editing. Double-click a text layer, press Enter on its selection control or use Edit text in Design. On touch, tap to select first, then drag. Escape cancels an edit.
-- `assets/hero-motion.js` coordinates the once-per-session opening and the delayed return of modified original layers. Reduced motion skips the choreography. `assets/collaborators.js` positions visitor and designer labels within the viewport. Specialized tools retain their own cursors.
-- The 10 reaction pools in `assets/hero-comments.js` rotate independently. Only rotation indices and an opening flag are saved in session storage. Visitor edits and artwork stay in memory.
-- To replace `assets/hero-portrait.svg`, add a transparent portrait such as `assets/hero-portrait.webp` and update the portrait image source and alt text in `index.html`. Keep the white cutout edge in the image. Changing the filename enables all ten opening comments. The existing frame applies rotation and shadow.
+- `assets/hero-interactions.js` manages pointer capture, keyboard nudging and plain text editing. Double-click or double-tap a text layer, or press Enter on its selection control. On touch, tap to select first, then drag. The designation moves with the name and remains independently editable. Escape cancels an edit.
+- `assets/hero-motion.js` coordinates the once-per-document opening and a single ordered queue for changed layers. Fresh loads and reloads start the entrance. Direct section links and restored scroll positions retain their destination. Reduced motion skips the choreography. `assets/collaborators.js` positions visitor and designer labels within the viewport. Specialized tools retain their own cursors.
+- The 10 reaction pools in `assets/hero-comments.js` rotate independently. Only rotation indices are saved in session storage. Visitor edits and artwork stay in memory.
+- To replace `assets/hero-portrait.svg`, add a transparent portrait such as `assets/hero-portrait.webp` and update the portrait image source and alt text in `index.html`. The instant print supplies the white edge and caption. Crop the image to roughly 1.3:1. Changing the filename enables all ten opening comments. The existing frame applies rotation and shadow.
 - Stamps and finished strokes register with the selection controller and share the hero toolbar's local undo history. Clear artwork is undoable. Reset canvas restores the original layers, clears marks and history, and selects the pointer tool. About uses independent drawing state.
+
+## Browser checks
+
+Run `node tests/hero.cjs http://127.0.0.1:8397/Portfolio-26/` against the served repository. The test environment needs Playwright with Chromium and the sharp package. Use `BROWSER=webkit` for Playwright WebKit. Neither library ships with the portfolio.

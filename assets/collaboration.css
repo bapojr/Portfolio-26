@@ -104,3 +104,12 @@
     transition: none;
   }
 }
+html[data-hero-boot] .workspace .hero { opacity: 0; }
+.workspace[data-hero-action] .canvas-layer:not([data-selected]) > .canvas-layer__overlay { border-color: transparent; }
+.workspace[data-hero-action][data-typing] .hero__name .canvas-layer__overlay { border-color: var(--selection); }
+.workspace[data-comment] .collaborator { opacity: 0; }
+.workspace[data-grabbing-layer] .collaborator--designer svg { transform: scale(.84); transform-origin: 2px 2px; }
+.collaborator--designer svg { transition: transform 140ms; }
+.collaborator span { overflow: hidden; }
+.collaborator span > b { display: block; font-weight: inherit; width: max-content; max-width: min(190px, calc(60vw - 18px)); }
+.workspace[data-pointer] .canvas[data-canvas-tool='select'] .portrait-pin { cursor: pointer; }
