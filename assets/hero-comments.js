@@ -1,4 +1,10 @@
 export const comments = {
+  offscreen: [
+    'Where were you taking that?',
+    'A little too far, perhaps?',
+    'Back in the frame.',
+    'Let me bring that back.',
+  ],
   moveName: [
     'I had that aligned.',
     'There goes the grid.',

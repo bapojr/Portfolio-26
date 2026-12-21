@@ -18,20 +18,49 @@
 .collaborator[data-visible] {
   opacity: 1;
 }
+.collaborator > svg { display: block; }
 .collaborator span {
   position: absolute;
-  width: max-content;
-  max-width: min(208px, 60vw);
+  left: 15px;
+  top: 17px;
+  overflow: hidden;
   border-radius: 3px 9px 9px;
   padding: 5px 9px;
   background: var(--accent);
   color: white;
   font: 600 13px/1.35 var(--font-brand);
   box-shadow: 0 2px 5px #28154212;
+  transition: width 205ms var(--ease-settle), height 205ms var(--ease-settle);
 }
+.collaborator[data-left] span { left: auto; right: 100%; border-radius: 9px 3px 9px 9px; }
+.collaborator[data-above] span { top: auto; bottom: 100%; border-radius: 9px 9px 9px 3px; }
+.collaborator[data-above][data-left] span { border-radius: 9px 9px 3px 9px; }
+.collaborator span > :is(b, em) {
+  display: block;
+  width: max-content;
+  max-width: min(222px, 50vw - 40px);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.collaborator span[data-hint] { transition-duration: 245ms; }
 .collaborator--designer span {
   background: #c92367;
+  transition-duration: 240ms;
 }
+.collaborator--designer b { transition: opacity 180ms, transform 200ms; transform-origin: top left; }
+.collaborator--designer [data-commenting] b { opacity: .85; transform: scale(.87); }
+.collaborator--designer em { opacity: 0; transition: opacity 120ms; }
+.collaborator--designer [data-commenting] em { opacity: 1; }
+.collaborator--designer [data-commenting]:has(em:not([data-dots])) {
+  transition-duration: 65ms, 140ms;
+}
+.collaborator--designer [data-dots] {
+  height: 18px;
+  width: 23px;
+  background: radial-gradient(circle, currentColor 1.6px, transparent 2px) left / 8px 100% repeat-x;
+  animation: designer-dots 410ms ease-in-out infinite alternate;
+}
+@keyframes designer-dots { from { opacity: .4; } to { opacity: 1; } }
 @media (any-pointer: fine) {
   .workspace[data-pointer] :is(.canvas[data-canvas-tool='select'], .nav-action--sidebar, .tool-button) {
     cursor: none;
@@ -100,7 +129,7 @@
   inset-inline: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .collaborator {
+  .collaborator, .collaborator span, .collaborator span[data-hint], .collaborator b, .collaborator em {
     transition: none;
   }
 }
@@ -108,8 +137,6 @@ html[data-hero-boot] .workspace .hero { opacity: 0; }
 .workspace[data-hero-action] .canvas-layer:not([data-selected]) > .canvas-layer__overlay { border-color: transparent; }
 .workspace[data-hero-action][data-typing] .hero__name .canvas-layer__overlay { border-color: var(--selection); }
 .workspace[data-comment] .collaborator { opacity: 0; }
-.workspace[data-grabbing-layer] .collaborator--designer svg { transform: scale(.84); transform-origin: 2px 2px; }
-.collaborator--designer svg { transition: transform 140ms; }
-.collaborator span { overflow: hidden; }
-.collaborator span > b { display: block; font-weight: inherit; width: max-content; max-width: min(190px, calc(60vw - 18px)); }
+.workspace[data-grabbing-layer] .collaborator--designer svg { transform: scale(.84); }
+.collaborator--designer svg { transform-origin: 2px 2px; transition: transform 140ms; }
 .workspace[data-pointer] .canvas[data-canvas-tool='select'] .portrait-pin { cursor: pointer; }

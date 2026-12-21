@@ -12,102 +12,134 @@ const hints = {
   clear: 'Clear only your artwork',
   reset: 'Back to the original',
 };
-const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+// The SVG hotspot is (2, 2). Only this wrapper tracks the pointer. The pill
+// grows from the notch in the arrow, irrespective of the artwork below it.
 function cursor(root, name, type) {
   const el = document.createElement('div');
   el.className = 'collaborator collaborator--' + type;
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML =
-    '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M2 2 21 12.1 11.8 14.1 6.4 22Z" fill="currentColor" stroke="white" stroke-width="1.4"/></svg><span></span>';
-  const label = el.lastChild;
+    '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M2 2 21 12.1 11.8 14.1 6.4 22Z" fill="currentColor" stroke="white" stroke-width="1.4"/></svg><span><b></b><em></em></span>';
+  const pill = el.lastChild,
+    identity = pill.firstChild,
+    line = pill.lastChild;
+  identity.textContent = name;
   root.append(el);
   let x = 0,
     y = 0,
-    w,
-    h;
-  let avoid = [];
-  function place(left = x, top = y) {
-    x = left;
-    y = top;
+    width,
+    height;
+  let left = false,
+    above = false;
+
+  function orient() {
+    // Keep a little hysteresis so small pointer movements at an edge don't
+    // make the bubble oscillate between two sides.
+    const rightRoom = innerWidth - x - 17;
+    const bottomRoom = innerHeight - y - 19;
+    left = rightRoom < width + (left ? 10 : 0) && x >= width + 4;
+    above = bottomRoom < height + (above ? 10 : 0) && y >= height + 4;
+    el.toggleAttribute('data-left', left);
+    el.toggleAttribute('data-above', above);
+  }
+  function place(px, py) {
+    x = px;
+    y = py;
     el.style.transform = `translate3d(${x - 2}px,${y - 2}px,0)`;
-    const right = x + w + 28 <= innerWidth;
-    const below = y + h + 33 <= innerHeight;
-    const offsets = [
-      [right, below],
-      [!right, below],
-      [right, !below],
-      [!right, !below],
-    ].map(([east, south]) => [east ? 16 : -w - 8, south ? 20 : -h - 8]);
-    // A large heading can occupy all four quadrants around the pointer.
-    // Offer the closest free edge of the layer as another label position.
-    const boxes = avoid.map((el) => el.getBoundingClientRect());
-    for (const r of boxes) {
-      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
-      const side = right ? 16 : -w - 8;
-      offsets.push([side, r.top - y - h - 12], [side, r.bottom - y + 12]);
-    }
-    let best = Infinity;
-    let leftOffset, topOffset;
-    for (const [horizontal, vertical] of offsets) {
-      const dx = clamp(horizontal, 9 - x, innerWidth - w - 8 - x);
-      const dy = clamp(vertical, 9 - y, innerHeight - h - 8 - y);
-      const penalty =
-        boxes.reduce(
-          (sum, b) =>
-            sum +
-            Math.max(0, Math.min(b.right, x + dx + w) - Math.max(b.left, x + dx)) *
-              Math.max(0, Math.min(b.bottom, y + dy + h) - Math.max(b.top, y + dy)),
-          0,
-        ) + (dx < 8 && dx + w > -4 && dy < 15 && dy + h > -3 ? 1e6 : 0);
-      if (penalty < best) {
-        leftOffset = dx;
-        topOffset = dy;
-        best = penalty;
-        if (!best) break;
-      }
-    }
-    label.style.left = leftOffset + 'px';
-    label.style.top = topOffset + 'px';
+    orient();
   }
-  function say(message = name) {
-    if (label.textContent === message) return;
-    const oldWidth = label.offsetWidth,
-      oldHeight = label.offsetHeight;
-    label.getAnimations().forEach((a) => a.cancel());
-    label.style.width = label.style.height = '';
-    const copy = document.createElement('b');
-    copy.textContent = message;
-    label.replaceChildren(copy);
-    w = label.offsetWidth;
-    h = label.offsetHeight;
-    avoid =
-      message === name
-        ? []
-        : [
-            ...root.querySelectorAll(
-              '.nav-group, [data-toolbar], .workspace-design[data-open], [data-layer-text], .hero-caret, .hero__portrait, [data-selected] .canvas-layer__dimensions',
-            ),
-          ].filter((node) => !node.closest('.hero--reference'));
-    place();
-    if (oldWidth && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const expanding = message !== name;
-      label.animate(
-        [
-          { width: oldWidth + 'px', height: oldHeight + 'px', opacity: 0.74, translate: '0 2px' },
-          { width: w + 'px', height: h + 'px', opacity: 1, translate: 'none' },
-        ],
-        { duration: expanding ? 340 : 285, easing: 'cubic-bezier(.22,.7,.28,1)' },
-      );
-    }
+  // Only the label contents are measured. While contracting, allow for
+  // the previous width so the bubble cannot flip into the viewport edge.
+  function measure() {
+    const expanded = pill.hasAttribute('data-commenting');
+    return {
+      w: Math.max(identity.offsetWidth, expanded ? line.offsetWidth : 0) + 18,
+      h: identity.offsetHeight + (expanded ? line.offsetHeight : 0) + 10,
+    };
   }
-  say();
+  function reserve({ w, h }) {
+    width = Math.max(w, pill.offsetWidth);
+    height = Math.max(h, pill.offsetHeight);
+    orient();
+  }
+  function size({ w, h }) {
+    pill.style.width = w + 'px';
+    pill.style.height = h + 'px';
+  }
+  function fit() {
+    const dimensions = measure();
+    reserve(dimensions);
+    size(dimensions);
+  }
+  pill.addEventListener('transitionend', (event) => {
+    if (event.target !== pill || pill.hasAttribute('data-commenting')) return;
+    if (event.propertyName === 'width') width = pill.offsetWidth;
+    if (event.propertyName === 'height') height = pill.offsetHeight;
+  });
+  let fade;
+  function cancelSwap() {
+    if (!fade) return;
+    fade.onfinish = null;
+    fade.cancel();
+    fade = null;
+  }
+  fit();
+  document.fonts.ready.then(fit);
+  window.addEventListener('resize', fit);
   return {
     place,
     position: () => [x, y],
-    say,
     show(value) {
       el.toggleAttribute('data-visible', value);
+    },
+    // The visitor has just one line. Replace it at the low point of a short
+    // fade so there is never a second label or an empty frame.
+    cancelSwap,
+    hint(copy = name, immediate = false) {
+      cancelSwap();
+      identity.getAnimations().forEach((a) => a.cancel());
+      if (identity.textContent === copy) return;
+      const swap = () => {
+        identity.textContent = copy;
+        pill.toggleAttribute('data-hint', copy !== name);
+        fit();
+      };
+      if (immediate || reduced.matches) return swap();
+      const subdued = { opacity: 0.35, transform: 'translateY(1px)' };
+      fade = identity.animate([{}, subdued], { duration: 55, easing: 'ease-in' });
+      fade.onfinish = () => {
+        fade = null;
+        swap();
+        identity.animate([subdued, { opacity: 1, transform: 'none' }], { duration: 110, easing: 'ease-out' });
+      };
+    },
+    begin(message) {
+      // Reserve an edge direction for the full line before typing starts.
+      pill.setAttribute('data-commenting', '');
+      line.textContent = message;
+      reserve(measure());
+      line.textContent = '';
+      line.setAttribute('data-dots', '');
+      size(measure());
+    },
+    type(copy) {
+      if (line.textContent === copy) return;
+      line.removeAttribute('data-dots');
+      line.textContent = copy;
+      size(measure());
+    },
+    collapse() {
+      pill.removeAttribute('data-commenting');
+      line.removeAttribute('data-dots');
+      fit();
+    },
+    reset() {
+      line.textContent = '';
+      line.removeAttribute('data-dots');
+      pill.removeAttribute('data-commenting');
+      fit();
     },
   };
 }
@@ -118,10 +150,13 @@ export function createCollaborators(root) {
   let last,
     delay,
     speaking = false;
-  function clear() {
+  function dismiss() {
     clearTimeout(delay);
     last = null;
-    you.say();
+    you.hint(undefined, true);
+  }
+  function clear() {
+    dismiss();
     you.show(false);
     root.removeAttribute('data-pointer');
   }
@@ -135,15 +170,14 @@ export function createCollaborators(root) {
     you.place(e.clientX, e.clientY);
     you.show(true);
     const key =
-      e.buttons || speaking
-        ? null
-        : (button?.dataset.tool ??
-          (button ? 'board' : t.closest('[data-canvas-layer]')?.dataset.canvasLayer));
-    if (key === last) return;
-    last = key;
+      button?.dataset.tool ?? (button ? 'board' : t.closest('[data-canvas-layer]')?.dataset.canvasLayer);
+    const next = e.buttons || speaking ? null : hints[key];
+    if (next === last) return;
+    last = next;
+    you.cancelSwap();
     clearTimeout(delay);
-    you.say();
-    if (hints[key]) delay = setTimeout(() => you.say(hints[key]), 320);
+    // Grace on exit bridges the gap between adjacent layers.
+    delay = setTimeout(() => you.hint(next || undefined), next ? 110 : 80);
   }
   root.addEventListener('pointermove', track);
   root.addEventListener('pointerover', track);
@@ -156,16 +190,12 @@ export function createCollaborators(root) {
   window.addEventListener('blur', clear);
   window.addEventListener('scroll', clear, { passive: true });
   return {
-    place: designer.place,
-    position: designer.position,
+    ...designer,
     show(value) {
       speaking = value;
-      clearTimeout(delay);
-      last = null;
-      you.say();
-      designer.say();
+      dismiss();
+      designer.reset();
       designer.show(value);
     },
-    say: designer.say,
   };
 }

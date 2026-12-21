@@ -382,7 +382,8 @@ function positionInspector(root, panel, selected) {
         others.reduce((sum, r) => sum + overlap(x, y, r, 6), 0);
       if (cost >= best) continue;
       best = cost;
-      panel.style.left = Math.round(x - frame.left) + 'px';
+      // A closed inspector retains its last correction coordinates across resizes.
+      panel.style.left = `min(${Math.round(x - frame.left)}px, 100% - var(--panel-width))`;
       panel.style.top = Math.round(y - frame.top) + 'px';
       if (!cost) return;
     }

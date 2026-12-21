@@ -143,13 +143,11 @@ export function createHeroMotion(workspace, selection, originals, restore, move,
       });
       workspace.removeAttribute('data-grabbing-layer');
       yield pause(145);
-      actor.say(
-        nextComment('opening', image.querySelector('img').getAttribute('src').endsWith('hero-portrait.svg')),
+      const message = nextComment(
+        'opening',
+        image.querySelector('img').getAttribute('src').endsWith('hero-portrait.svg'),
       );
-      yield pause(760);
-      if (selection.source === 'opening') selection.select(null);
-      yield pause(1430);
-      actor.say();
+      yield* respond(message);
       yield exit();
     } finally {
       opening = false;
@@ -213,6 +211,28 @@ export function createHeroMotion(workspace, selection, originals, restore, move,
     }
   }
 
+  // The existing interruptible clock owns the dots, typing, hold and collapse.
+  // There are no outstanding keystrokes to fire after visitor input.
+  function* respond(message) {
+    actor.begin(message);
+    yield pause(240);
+    yield pause(opening ? 520 : 360);
+    if (selection.source === 'opening') selection.select(null);
+    const times = [0];
+    for (const char of message.slice(0, -1)) {
+      const delay = /[.,!?]/.test(char) ? 140 : 40 + Math.random() * 27;
+      times.push(times.at(-1) + delay);
+    }
+    let count = 0;
+    yield step(times.at(-1), (_, ms) => {
+      while (count < times.length && ms >= times[count]) count++;
+      actor.type(message.slice(0, count));
+    });
+    yield pause(clamp(1200 + message.length * 21, 1500, 2150));
+    actor.collapse();
+    yield pause(250);
+  }
+
   function* repair() {
     const reaction = comment;
     comment = null;
@@ -220,22 +240,26 @@ export function createHeroMotion(workspace, selection, originals, restore, move,
     if (actor.position().every((value) => value === 0)) actor.place(innerWidth + 20, innerHeight * 0.44);
     if (!queue.size && reaction) {
       yield travel([innerWidth * 0.65, innerHeight * 0.64]);
-      actor.say(nextComment(reaction));
-      yield pause(2300);
+      yield pause(300);
+      yield* respond(nextComment(reaction));
     }
-    let first = true;
+    let response;
     while (queue.size) {
       const layer = queue.values().next().value;
       changed(layer);
       if (!queue.has(layer)) continue;
-      if (!first) yield pause(460);
+      if (response) yield pause(460);
+      const bounds = layer.overlay.getBoundingClientRect();
+      const outside =
+        bounds.left < 0 || bounds.top < 0 || bounds.right > innerWidth || bounds.bottom > innerHeight;
+      response = changedText(layer)
+        ? 'edit' + names[layer.id]
+        : outside
+          ? 'offscreen'
+          : 'move' + names[layer.id];
       const [x, y] = grabPoint(workspace, layer);
       yield travel([x, y]);
       selection.select(layer.id, 'designer');
-      const spoken = first;
-      if (spoken) actor.say(nextComment((changedText(layer) ? 'edit' : 'move') + names[layer.id]));
-      const since = performance.now();
-      first = false;
       try {
         yield pause(325);
         if (moved(layer)) {
@@ -250,7 +274,7 @@ export function createHeroMotion(workspace, selection, originals, restore, move,
           });
           layer.element.removeAttribute('data-grabbed');
           workspace.removeAttribute('data-grabbing-layer');
-          yield pause(155);
+          if (changedText(layer)) yield pause(155);
         }
         if (changedText(layer)) {
           // Park the label at the edge while the insertion caret follows the copy.
@@ -260,16 +284,18 @@ export function createHeroMotion(workspace, selection, originals, restore, move,
               ? workspace.querySelector('.hero--reference .hero__introduction').offsetHeight
               : 0;
           yield travel([b.left + 14, Math.max(b.bottom, b.top + fullHeight) + 2], 620);
-          if (spoken && performance.now() - since > 1900) actor.say();
           yield* retype(layer);
         }
         restore(layer);
-        if (spoken) yield pause(Math.max(140, 2180 - (performance.now() - since)));
-        actor.say();
       } finally {
         layer.element.removeAttribute('data-grabbed');
         changed(layer);
       }
+    }
+    // One reply after the last repair keeps multi-layer edits moving.
+    if (response) {
+      yield pause(330);
+      yield* respond(nextComment(response));
     }
     yield exit();
   }
