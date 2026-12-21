@@ -1,3 +1,4 @@
+import { watchHeading } from './heading-accents.js';
 import { connectHero } from './hero-interactions.js';
 import { createAbout } from './about/about.js';
 import { createPlayground } from './playground/playground.js';
@@ -45,3 +46,4 @@ createMarquee(document.querySelector('.marquee'));
 createWork(document.querySelector('#selected-work'));
 createPlayground(document.querySelector('#playground'));
 createAbout(document.querySelector('#about'), toolbar.select);
+document.querySelectorAll('.work-intro h3, #pg-title, #about-title').forEach(heading => watchHeading(heading));

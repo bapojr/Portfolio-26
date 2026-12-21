@@ -8,6 +8,7 @@ function present(root, project, index, reduced, register) {
   const { id, title, category, description, tags, chapters, href, published } = project;
   const link = document.createElement('a');
   link.href = '#' + id;
+  link.dataset.cursor = 'projects.' + id;
   link.textContent = number(index + 1) + ' ' + (project.navTitle ?? title);
   root.querySelector('nav').append(link);
 
@@ -22,22 +23,22 @@ function present(root, project, index, reduced, register) {
   article.innerHTML = `
       <div class="work-copy">
         <p class="work-category">${category}</p>
-        <h3 id="${id}-title">${title}</h3>
+        <h3 id="${id}-title" data-cursor="projects.${id}">${title}</h3>
         <p class="work-description">${description}</p>
         <ul class="work-tags">${tags.map((tag) => `<li>${tag}</li>`).join('')}</ul>
       </div>
       <figure class="work-figure">
         <figcaption><span>#</span> ${title} · ${chapters ? chapters.length + ' Chapters' : 'Case Study'}</figcaption>
-        <button type="button" class="work-preview" data-art="${id}" aria-pressed="false"
+        <button type="button" class="work-preview" data-cursor="projects.${id}" data-art="${id}" aria-pressed="false"
           aria-label="${title}: ${project.preview}"></button>
       </figure>
       ${
         published && href
-          ? `<a class="work-action" href="${href}">View Case Study
+          ? `<a class="work-action" data-cursor="projects.open" href="${href}">View Case Study
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M3 15 15 3M4 3h11v11"/>
         </svg></a>`
-          : '<span class="work-action" aria-disabled="true">Case Study Coming Soon</span>'
+          : '<span class="work-action" data-cursor="projects.pending" aria-disabled="true">Case Study Coming Soon</span>'
       }
     `;
   root.querySelector('.work-stage').append(article);

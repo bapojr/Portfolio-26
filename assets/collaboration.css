@@ -12,7 +12,7 @@
   color: #d72870;
 }
 .collaborator--visitor {
-  z-index: 13;
+  z-index: 1000;
   transition: none;
 }
 .collaborator[data-visible] {
@@ -62,10 +62,12 @@
 }
 @keyframes designer-dots { from { opacity: .4; } to { opacity: 1; } }
 @media (any-pointer: fine) {
-  .workspace[data-pointer] :is(.canvas[data-canvas-tool='select'], .nav-action--sidebar, .tool-button) {
-    cursor: none;
+  /* Only override the hovered path while the visitor arrow owns the pointer. */
+  html[data-pointer], html[data-pointer] body :hover {
+    cursor: none !important;
   }
-  .workspace[data-pointer] .tool-button:hover:not(:focus-visible) .tool-tooltip {
+  html[data-pointer] #about.ready .sticker:hover span,
+  html[data-pointer] .workspace .tool-button:not([data-tool='select'], [data-tool='hand']):hover:not(:focus-visible) .tool-tooltip {
     visibility: hidden;
   }
 }
@@ -139,4 +141,3 @@ html[data-hero-boot] .workspace .hero { opacity: 0; }
 .workspace[data-comment] .collaborator { opacity: 0; }
 .workspace[data-grabbing-layer] .collaborator--designer svg { transform: scale(.84); }
 .collaborator--designer svg { transform-origin: 2px 2px; transition: transform 140ms; }
-.workspace[data-pointer] .canvas[data-canvas-tool='select'] .portrait-pin { cursor: pointer; }

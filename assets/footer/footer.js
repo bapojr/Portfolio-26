@@ -1,3 +1,4 @@
+import { watchHeading } from '../heading-accents.js';
 import { navigation } from '../site-config.js';
 import { layout, place, tools } from './tools.js';
 
@@ -11,9 +12,10 @@ const clock = new Intl.DateTimeFormat('en-IN', {
 const year = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', year: 'numeric' });
 
 function contactLinks(container) {
-  for (const { icon, href } of [...navigation.contact, navigation.resume]) {
+  for (const { icon, href, cursor } of [...navigation.contact, navigation.resume]) {
     if (!href) continue;
     const link = document.createElement('a');
+    link.dataset.cursor = cursor;
     const email = icon === 'email';
     link.href =
       email && !href.startsWith('mailto:')
@@ -33,6 +35,7 @@ function contactLinks(container) {
 function createBlock(tool, field) {
   const node = document.createElement('div');
   node.className = 'ft-block ft-' + tool.id;
+  node.dataset.cursor = 'footer.objects';
   const artwork =
     tool.id === 'asterisk'
       ? `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="7.3" stroke-linecap="round">
@@ -53,7 +56,15 @@ class PortfolioFooter extends HTMLElement {
       <div class="ft-wrap">
         <div class="ft-label"><span>[06]</span> GET IN TOUCH</div>
         <div class="ft-intro">
-          <h2>Let's make<br><span>something happen.${frame}</span></h2>
+          <h2 data-cursor="footer.heading">Let's make<i class="heading-accent wave" aria-hidden="true">
+            <svg viewBox="0 0 76 78" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <g class="palm">
+                <path fill="#ffcc83" d="M27 65C17 57 16 46 8 39 4 34 9 29 15 32L24 39 13 17C10 10 18 8 21 13L32 32 25 10C23 3 32 1 34 8L41 29 39 10C38 3 47 3 48 10L51 32 54 19C56 13 63 15 63 21L61 45C60 57 56 66 47 69Q37 73 27 65Z"/>
+                <path d="M24 39Q37 39 40 52M44 62Q51 59 52 53" stroke-width="2.5"/>
+              </g>
+              <path d="M4 18Q4 11 10 6M68 49Q69 43 72 40" stroke="#305aff"/>
+            </svg>
+          </i><br><span>something happen.${frame}</span></h2>
           <div class="ft-contact">
             <p>Whether it's an interesting problem, a design opportunity, or just a conversation about something you're building, I'd love to hear from you.</p>
             <div class="ft-actions"></div>
@@ -68,7 +79,7 @@ class PortfolioFooter extends HTMLElement {
         <div class="ft-info">
           <span>© <span class="ft-year"></span> Sushrut Baporikar</span>
           <span>India · <time></time></span>
-          <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          <a href="#top" data-cursor="navigation.home">Back to top <span aria-hidden="true">↑</span></a>
         </div>
       </div>`;
     const field = this.querySelector('.ft-field');
@@ -76,6 +87,7 @@ class PortfolioFooter extends HTMLElement {
     contactLinks(this.querySelector('.ft-actions'));
     const controller = new AbortController();
     const { signal } = controller;
+    watchHeading(this.querySelector('h2'), signal);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let timer,
       simulation,

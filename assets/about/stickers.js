@@ -19,6 +19,7 @@ export function createStickers(main, delight) {
       note +
       '</span>';
     el.className = 'sticker';
+    el.dataset.cursor = 'about.' + name;
     el.setAttribute('aria-label', title + '. Drag or use arrow keys to move. Double-click to reset.');
     objects.append(el);
     el.style.setProperty('--ang', rot + 'deg');

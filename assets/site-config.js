@@ -1,17 +1,17 @@
 export const navigation = {
   title: "sushrut's board",
   initial: 'S',
-  home: { label: 'Home', href: './' },
+  home: { label: 'Home', cursor: 'navigation.home', href: './' },
   pages: [
-    { label: 'Work', href: '#selected-work' },
-    { label: 'About', href: null },
-    { label: 'Playground', href: '#playground' },
+    { label: 'Work', cursor: 'navigation.work', href: '#selected-work' },
+    { label: 'About', cursor: 'navigation.about', href: null },
+    { label: 'Playground', cursor: 'playground.heading', href: '#playground' },
     { label: 'Doodle Wall', href: null },
   ],
-  resume: { label: 'Resume', icon: 'document', href: null },
+  resume: { label: 'Resume', cursor: 'navigation.resume', icon: 'document', href: null },
   contact: [
-    { label: 'Email', icon: 'email', href: null },
-    { label: 'LinkedIn', icon: 'linkedin', href: null },
+    { label: 'Email', cursor: 'footer.email', icon: 'email', href: null },
+    { label: 'LinkedIn', cursor: 'footer.linkedin', icon: 'linkedin', href: null },
   ],
 };
 

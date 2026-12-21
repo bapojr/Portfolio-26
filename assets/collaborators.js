@@ -1,17 +1,5 @@
-const hints = {
-  'hero-name': 'Double-click to rename me',
-  designation: 'Try a different title',
-  introduction: 'You can edit this too',
-  portrait: 'Drag me around',
-  board: 'Explore the layers',
-  marker: 'Make your mark',
-  stamp: 'Pick a favourite',
-  eraser: 'Clean things up',
-  undo: 'Take it back',
-  redo: 'Bring it back',
-  clear: 'Clear only your artwork',
-  reset: 'Back to the original',
-};
+import { messages } from './cursor-messages.js';
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // The SVG hotspot is (2, 2). Only this wrapper tracks the pointer. The pill
@@ -144,56 +132,134 @@ function cursor(root, name, type) {
   };
 }
 
-export function createCollaborators(root) {
-  const you = cursor(root, 'You', 'visitor');
-  const designer = cursor(root, 'Sushrut', 'designer');
+// Document-level delegation also handles new cards, menu items and nested CTAs.
+function messageFor(target) {
+  const key = target.closest('[data-cursor]')?.dataset.cursor;
+  if (key) return messages[key];
+  const hero = target.closest('[data-tool], [data-canvas-layer]');
+  if (hero) return messages['hero.' + (hero.dataset.tool ?? hero.dataset.canvasLayer)];
+}
+
+const nativePointer = [
+  'input',
+  'textarea',
+  'select',
+  '[contenteditable]',
+  '[data-editing]',
+  'dialog[open]',
+  '.canvas:not([data-canvas-tool="select"])',
+  '.portrait-pin',
+  '#portrait-comment',
+  '#about.drawing canvas',
+  '.sticker.grab',
+  '.ft-block[data-grabbed]',
+].join(',');
+
+let visitor;
+export function createVisitorCursor() {
+  if (visitor) return visitor;
+  const you = cursor(document.body, 'You', 'visitor');
+  const page = document.documentElement;
   let last,
     delay,
+    frame,
+    point,
     speaking = false;
-  function dismiss() {
-    clearTimeout(delay);
-    last = null;
-    you.hint(undefined, true);
-  }
-  function clear() {
-    dismiss();
-    you.show(false);
-    root.removeAttribute('data-pointer');
-  }
-  function track(e) {
-    const t = e.target;
-    const canvas = t.closest('.canvas[data-canvas-tool="select"]');
-    const button = t.closest('.tool-button, .nav-action--sidebar');
-    if (e.pointerType !== 'mouse' || (!canvas && !button) || t.closest('[data-editing],.portrait-pin'))
-      return clear();
-    root.setAttribute('data-pointer', '');
-    you.place(e.clientX, e.clientY);
-    you.show(true);
-    const key =
-      button?.dataset.tool ?? (button ? 'board' : t.closest('[data-canvas-layer]')?.dataset.canvasLayer);
-    const next = e.buttons || speaking ? null : hints[key];
-    if (next === last) return;
+
+  function suggest(next, immediate = false) {
+    if (next === last && !immediate) return;
     last = next;
     you.cancelSwap();
     clearTimeout(delay);
-    // Grace on exit bridges the gap between adjacent layers.
-    delay = setTimeout(() => you.hint(next || undefined), next ? 110 : 80);
+    // Bridge small gaps between related targets without a flash of "You".
+    if (immediate) you.hint(next, true);
+    else delay = setTimeout(() => you.hint(next), next ? 110 : 80);
   }
-  root.addEventListener('pointermove', track);
-  root.addEventListener('pointerover', track);
-  root.addEventListener('pointercancel', clear);
-  window.addEventListener('resize', clear);
-  root.addEventListener('pointerup', track);
-  root.addEventListener('pointerdown', clear, true);
-  root.addEventListener('pointerleave', clear);
-  root.addEventListener('focusin', clear);
+
+  function hide() {
+    if (!page.hasAttribute('data-pointer')) return;
+    page.removeAttribute('data-pointer');
+    you.show(false);
+    suggest(undefined, true);
+  }
+
+  function clear() {
+    point = null;
+    hide();
+  }
+
+  function update(target) {
+    if (!target || target.closest(nativePointer)) return hide();
+    page.toggleAttribute('data-pointer', true);
+    you.show(true);
+    const quiet =
+      point.buttons ||
+      (speaking && target.closest('.workspace')) ||
+      target.closest('[data-transforming], [data-browsing]');
+    suggest(quiet ? undefined : messageFor(target));
+  }
+
+  // Re-hit-test a stationary pointer after scrolling, replacing the active
+  // project, opening a panel or releasing pointer capture. Never move the pill.
+  function refresh() {
+    if (!point || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (point) update(document.elementFromPoint(point.x, point.y));
+    });
+  }
+
+  function track(event) {
+    if (event.pointerType !== 'mouse') return clear();
+    const { clientX: x, clientY: y, buttons } = event;
+    point = { x, y, buttons };
+    you.place(x, y);
+    update(event.target);
+    if (event.type === 'pointerdown' || event.type === 'pointerup') refresh();
+  }
+
+  for (const type of ['pointermove', 'pointerover', 'pointerdown', 'pointerup']) {
+    document.addEventListener(type, track, true);
+  }
+  page.addEventListener('pointerleave', clear);
+  document.addEventListener('pointercancel', clear);
+  document.addEventListener('visibilitychange', clear);
   window.addEventListener('blur', clear);
-  window.addEventListener('scroll', clear, { passive: true });
+  window.addEventListener('resize', refresh);
+  document.addEventListener('scroll', refresh, { capture: true, passive: true });
+  new MutationObserver(refresh).observe(document.body, {
+    subtree: true,
+    attributeFilter: [
+      'data-transforming',
+      'data-browsing',
+      'data-canvas-tool',
+      'data-editing',
+      'data-open',
+      'aria-expanded',
+      'inert',
+      'hidden',
+      'open',
+      'data-cursor',
+    ],
+  });
+
+  visitor = {
+    designerActive(value) {
+      speaking = value;
+      if (point && value) suggest(undefined, true);
+      refresh();
+    },
+  };
+  return visitor;
+}
+
+export function createCollaborators(root) {
+  const you = createVisitorCursor();
+  const designer = cursor(root, 'Sushrut', 'designer');
   return {
     ...designer,
     show(value) {
-      speaking = value;
-      dismiss();
+      you.designerActive(value);
       designer.reset();
       designer.show(value);
     },

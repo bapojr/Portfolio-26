@@ -38,12 +38,13 @@ function createMenu(group, trigger, id, entries, unavailableText) {
   trigger.setAttribute('aria-controls', menu.id);
   trigger.setAttribute('aria-expanded', 'false');
 
-  const items = entries.map(({ label, href, icon: iconName }) => {
+  const items = entries.map(({ label, href, cursor, icon: iconName }) => {
     const item = href ? element('a', 'dropdown__item') : button('dropdown__item');
     item.tabIndex = -1;
     item.setAttribute('role', 'menuitem');
     if (href) {
       item.href = href;
+      if (cursor) item.dataset.cursor = cursor;
       if (id === 'board-trigger' && isCurrentPage(href)) item.setAttribute('aria-current', 'page');
     }
     else item.setAttribute('aria-disabled', 'true');
@@ -124,8 +125,10 @@ function createBoardNavigation(title, pages) {
   const group = element('nav', 'nav-group nav-group--board');
   group.setAttribute('aria-label', 'Board');
   const trigger = button('nav-action nav-action--board');
+  trigger.dataset.cursor = 'navigation.board';
   trigger.append(element('span', 'board-title', title), icon('chevron'));
   const sideToggle = button('nav-action nav-action--sidebar');
+  sideToggle.dataset.cursor = 'hero.board';
   sideToggle.setAttribute('aria-label', 'Open workspace sidebar');
   sideToggle.setAttribute('aria-controls', 'workspace-sidebar');
   sideToggle.setAttribute('aria-expanded', 'false');
@@ -143,13 +146,15 @@ function createBoardNavigation(title, pages) {
   return { group, sideToggle, setSidebarOpen };
 }
 
-function createResume({ label, icon: iconName, href }) {
+function createResume({ label, icon: iconName, href, cursor }) {
   const wrapper = element('div', 'resume');
   const action = href ? element('a', 'nav-action') : button('nav-action nav-action--unavailable');
   action.append(icon(iconName), element('span', '', label));
   wrapper.append(action);
-  if (href) action.href = href;
-  else {
+  if (href) {
+    action.href = href;
+    action.dataset.cursor = cursor;
+  } else {
     const status = element('span', 'resume-status', 'Resume not configured');
     status.id = 'resume-status';
     action.setAttribute('aria-disabled', 'true');
@@ -165,6 +170,7 @@ function createContactNavigation(initial, resume, contact) {
   const avatar = element('span', 'avatar', initial);
   avatar.setAttribute('aria-hidden', 'true');
   const trigger = button('nav-action nav-action--contact');
+  trigger.dataset.cursor = 'navigation.contact';
   trigger.append(element('span', '', 'Contact'), icon('chevron'));
   const bar = element('div', 'nav-bar');
   bar.append(avatar, createResume(resume), trigger);

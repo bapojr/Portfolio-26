@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="./assets/playground/playground.css">
     <link rel="stylesheet" href="./assets/about/about.css">
     <link rel="stylesheet" href="./assets/footer/footer.css">
+    <link rel="stylesheet" href="./assets/heading-accents.css">
     <script type="module" src="./assets/main.js"></script>
     <script type="module" src="./assets/footer/footer.js"></script>
   </head>
@@ -82,7 +83,7 @@
         <div class="floating-navigation" data-navigation></div>
         <div class="floating-toolbar" data-toolbar></div>
       </section>
-      <section class="marquee" aria-labelledby="marquee-title">
+      <section class="marquee" data-cursor="ticker.skills" aria-labelledby="marquee-title">
         <header class="marquee__header">
           <h2 id="marquee-title">What I explore &amp; how I design</h2>
           <span data-counts></span>
@@ -91,11 +92,26 @@
       <section id="selected-work" aria-labelledby="work-heading">
         <div class="work-viewport">
           <header class="work-bar">
-            <h2 id="work-heading"><span></span> Selected Work</h2>
+            <h2 id="work-heading" data-cursor="projects.heading"><span></span> Selected Work</h2>
             <nav aria-label="Featured projects"></nav>
           </header>
           <div class="work-intro">
-            <h3>Designing for clarity in complex products.</h3>
+            <h3 data-cursor="projects.heading">Designing for clarity in complex <span class="work-ending">products.<i class="heading-accent boards" aria-hidden="true">
+              <svg viewBox="0 0 60 54" fill="#fffef9" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                <g class="back-sheet">
+                  <path d="M4 12Q17 8 38 4L44 33 11 40Z" />
+                  <path d="M10 16L20 13" stroke="#305aff" />
+                </g>
+                <g class="mid-sheet">
+                  <path d="M13 12L49 11 50 42 14 43Z" fill="#a6bbff" />
+                </g>
+                <g>
+                  <path d="M23 16Q39 18 56 22L50 50 18 45Z" />
+                  <path d="M28 23L43 26M27 29L36 30" stroke="#305aff" stroke-width="3.4" />
+                  <path d="M26 39L32 35 36 39 42 34 46 42" fill="none" />
+                </g>
+              </svg>
+            </i></span></h3>
             <p>From helping researchers evaluate evidence to turning scientific ideas into visuals, I design experiences that make complex tasks easier to understand and act on.</p>
           </div>
           <div class="work-stage"></div>
@@ -127,16 +143,16 @@
             </span>
             <i></i>
             <div class="controls" role="group" aria-label="Browse projects">
-              <button class="back" aria-label="Previous project">
+              <button class="back" data-cursor="playground.back" aria-label="Previous project">
                 <svg><use href="#pg-arrow" /></svg>
               </button>
-              <button class="next" aria-label="Next project">
+              <button class="next" data-cursor="playground.next" aria-label="Next project">
                 <svg><use href="#pg-arrow" /></svg>
               </button>
             </div>
           </div>
           <div class="title">
-            <h2 id="pg-title">
+            <h2 id="pg-title" data-cursor="playground.heading">
               Playground
               <svg viewBox="0 0 64 64" aria-hidden="true">
                 <g stroke="#305aff" stroke-width="7.3" fill="none" stroke-linecap="round">
@@ -188,8 +204,20 @@
             </svg>
             ABOUT ME
           </div>
-          <h2 id="about-title">
-            There's a person
+          <h2 id="about-title" data-cursor="about.heading">
+            There's a person<i class="heading-accent eyes" aria-hidden="true">
+              <svg viewBox="0 0 72 56">
+                <g class="lids" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+                  <path d="M35 30C33 43 26 52 16 50S2 37 6 23 18 3 26 6 38 16 35 30Z" />
+                  <path d="M67 32C64 45 56 52 47 50S33 37 37 22 50 3 58 6 70 18 67 32Z" />
+                  <g class="pupils" fill="currentColor" stroke="none">
+                    <ellipse cx="18" cy="30" rx="7" ry="10" />
+                    <ellipse cx="49" cy="30" rx="7" ry="10" />
+                    <path d="M17 25l-.6 2M48 25l-.6 2" stroke="#fff" stroke-linecap="round" />
+                  </g>
+                </g>
+              </svg>
+            </i>
             <br />
             behind all these
             <span>
@@ -209,7 +237,7 @@
         </div>
         <div id="about-board">
           <div id="about-art">
-            <button id="about-portrait" aria-haspopup="dialog" inert aria-label="More about Sushrut"></button>
+            <button id="about-portrait" data-cursor="about.portrait" aria-haspopup="dialog" inert aria-label="More about Sushrut"></button>
             <div class="select" aria-hidden="true">
               <i></i>
               <i></i>
@@ -223,7 +251,7 @@
               </span>
             </div>
           </div>
-          <button id="about-invite" aria-controls="about-tools" inert aria-label="Doodle with me">
+          <button id="about-invite" data-cursor="about.doodle" aria-controls="about-tools" inert aria-label="Doodle with me">
             <svg viewBox="0 0 27 31">
               <path
                 d="M2 2L24.5 15.5 14 17.5 9 28Z"
@@ -237,7 +265,7 @@
           </button>
         </div>
         <div class="footer">
-          <button class="more" aria-haspopup="dialog" inert>
+          <button class="more" data-cursor="about.more" aria-haspopup="dialog" inert>
             More about me
             <svg viewBox="0 0 20 20">
               <path

@@ -49,6 +49,7 @@ function createPages(config) {
     row.append(icon('page'), element('span', 'panel-row-name', label));
     if (href) {
       row.href = href;
+      if (page.cursor) row.dataset.cursor = page.cursor;
       if (page === current) row.setAttribute('aria-current', 'page');
     } else {
       row.setAttribute('aria-disabled', 'true');

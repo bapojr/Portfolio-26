@@ -6,6 +6,7 @@ function makeCard(rail, project, phase) {
   const { id, name, description, action } = project;
   const card = document.createElement('article');
   card.className = 'pg-' + id;
+  card.dataset.cursor = 'playground.' + id;
   card.innerHTML = `
     <button class="art" aria-label="Preview ${name}" aria-pressed="false">
       <div class="pg-world" aria-hidden="true"></div>
@@ -18,6 +19,7 @@ function makeCard(rail, project, phase) {
   if (action) {
     link = document.createElement(action.href ? 'a' : 'button');
     link.className = 'action';
+    link.dataset.cursor = action.href ? 'playground.prototype' : 'playground.stamps';
     link.innerHTML = action.label + arrow;
     if (action.href) {
       link.href = action.href;
@@ -184,11 +186,13 @@ export function createPlayground(root) {
     'scroll',
     () => {
       moving = true;
+      rail.toggleAttribute('data-browsing', true);
       activate(null);
       sync();
       clearTimeout(endMove);
       endMove = setTimeout(() => {
         moving = false;
+        rail.removeAttribute('data-browsing');
         const focused = cards.find((item) => item.art.matches(':focus-visible'));
         if (focused?.visible) activate(focused);
       }, 125);

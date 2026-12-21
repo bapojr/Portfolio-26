@@ -1,0 +1,69 @@
+/* Anchor at the text baseline without taking up space in the line box. */
+.heading-accent {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+  color: var(--ink);
+}
+.heading-accent svg {
+  position: absolute;
+  height: 1em;
+  width: 1.2em;
+  left: .15em;
+  bottom: -.08em;
+  overflow: visible;
+}
+/* On a single-column layout, keep the last word and the boards together
+   instead of borrowing the gutter between the heading and description. */
+@media (max-width: 740px) {
+  .work-ending { white-space: nowrap; }
+  .boards { width: 1.4em; }
+}
+#about-title .eyes svg {
+  width: .99em;
+  height: .78em;
+  bottom: -.025em;
+  rotate: -6deg;
+}
+.wave svg {
+  width: .96em;
+  rotate: -10deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boards g, .eyes .lids {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .boards g, #pg-title svg {
+    transition: rotate 380ms var(--ease-settle), scale 380ms var(--ease-settle),
+      translate 380ms var(--ease-settle);
+  }
+  .wave .palm { transform-origin: 52% 88%; }
+  .eyes .pupils { transition: translate 130ms ease-out; }
+  .eyes.blink .lids { animation: heading-blink 540ms ease-in-out; }
+
+  [data-entered] .boards g { animation: stack-in 520ms var(--ease-settle) backwards; }
+  [data-entered] .boards g:nth-child(2) { animation-delay: 85ms; }
+  [data-entered] .boards g:nth-child(3) { animation-delay: 170ms; }
+  #pg-title[data-entered] svg g {
+    transform-origin: center;
+    animation: star-in 670ms var(--ease-settle);
+  }
+  @media (hover: hover) {
+    .work-intro h3:hover .back-sheet { translate: -12% -17%; rotate: -9deg; }
+    .work-intro h3:hover .mid-sheet { translate: 7% -10%; rotate: 5deg; }
+    .work-intro h3:hover .boards g:last-child { translate: 9% 9%; rotate: 8deg; }
+    #pg-title:hover svg { rotate: 65deg; scale: 1.12; }
+  }
+}
+@keyframes stack-in {
+  from { opacity: 0; transform: translate(4px,-12px) rotate(13deg); }
+}
+@keyframes star-in {
+  from { opacity: .25; transform: rotate(-56deg) scale(.72); }
+}
+@keyframes heading-blink {
+  0%, 35%, 85%, 100% { transform: scaleY(1); }
+  54% { transform: scaleY(.08); }
+}
